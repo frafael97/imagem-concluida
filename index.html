@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>Imagem Concluída — Gestão de Orçamentos & Faturação</title>
+  <title>Imagem Concluída — Gestão de Orçamentos, Faturação & Frota</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -73,7 +73,7 @@
     .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.1; }
     .brand-title span:first-child { color: var(--navy); }
     .brand-title span:last-child { color: var(--orange); }
-    .brand-sub { font-size: 10px; color: var(--navy); letter-spacing: 2px; font-weight: 600; margin-top: 2px; }
+    .brand-sub { font-size: 10px; color: var(--navy); letter-spacing: 1.8px; font-weight: 600; margin-top: 2px; }
 
     .header-actions { display: flex; gap: 8px; align-items: center; }
 
@@ -241,6 +241,11 @@
     }
     .internal-box h3 { color: var(--orange); margin-top: 0; }
 
+    .equip-box {
+      background: #F8FAFC !important; border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; margin-bottom: 18px;
+    }
+
     .btn {
       padding: 9px 14px; border: none; border-radius: 6px; font-weight: 600;
       cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 7px;
@@ -265,12 +270,14 @@
     .kpi-value { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 6px; }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; display: inline-block; }
     .st-Rascunho { background: #E2E8F0; color: #475569; }
     .st-Enviado { background: #DBEAFE; color: #1E40AF; }
     .st-Adjudicado { background: #FFEDD5; color: #9A3412; }
     .st-Faturado { background: #FEF3C7; color: #92400E; }
-    .st-Pago { background: #DCFCE7; color: #166534; }
+    .st-Pago, .st-Disponivel { background: #DCFCE7; color: #166534; }
+    .st-Obra { background: #DBEAFE; color: #1E40AF; }
+    .st-Manutencao { background: #FEE2E2; color: #991B1B; }
 
     /* ESTILOS DE IMPRESSÃO LIMPA */
     #print-area { display: none; }
@@ -312,7 +319,7 @@
       <img src="Logotipo.png" alt="Imagem Concluída" class="brand-logo">
       <div>
         <div class="brand-title"><span>IMAGEM</span> <span>CONCLUÍDA</span></div>
-        <div class="brand-sub">ORÇAMENTOS & FATURAÇÃO</div>
+        <div class="brand-sub">ORÇAMENTOS | FATURAÇÃO | FROTA</div>
       </div>
     </div>
   </div>
@@ -368,6 +375,19 @@
       </svg>
     </span>
     <span class="nav-label">Orçamentos & Faturação</span>
+  </button>
+
+  <button class="nav-item" onclick="switchTab('tab-frota', this)">
+    <span class="nav-icon-wrap">
+      <!-- Ícone Carrinha / Maquinaria (Azul + Rodas/Detalhes Laranja) -->
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="6" width="15" height="11" rx="2" stroke="#93C5FD" fill="rgba(59,130,246,0.18)"/>
+        <path d="M16 10h4l3 3v4h-7V10z" stroke="#93C5FD" fill="rgba(59,130,246,0.18)"/>
+        <circle cx="5.5" cy="18.5" r="2.2" stroke="#E87200" fill="#041E42"/>
+        <circle cx="18.5" cy="18.5" r="2.2" stroke="#E87200" fill="#041E42"/>
+      </svg>
+    </span>
+    <span class="nav-label">Maquinaria & Veículos</span>
   </button>
 
   <button class="nav-item" onclick="switchTab('tab-analise', this)">
@@ -586,7 +606,109 @@
     </div>
   </div>
 
-  <!-- ABA 3: ANÁLISE E GRÁFICOS -->
+  <!-- ABA 3: MAQUINARIA & VEÍCULOS (FROTA & STOCK) -->
+  <div id="tab-frota" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <h2>Gestão de Maquinaria, Ferramentas & Veículos</h2>
+      <button class="btn btn-outline" onclick="resetEquipForm()">Limpar Formulário</button>
+    </div>
+
+    <div class="equip-box">
+      <input type="hidden" id="eqp-id">
+      <div class="grid-3">
+        <div>
+          <label>Código / ID (Pronto para QR Code)</label>
+          <input type="text" id="eqp-cod" placeholder="Ex: VEI-01 ou MAQ-01">
+        </div>
+        <div>
+          <label>Categoria</label>
+          <select id="eqp-tipo">
+            <option value="Veículo">Veículo / Carrinha</option>
+            <option value="Maquinaria Pesada">Maquinaria Pesada / Grua</option>
+            <option value="Ferramenta Elétrica">Ferramenta / Máquina Portátil</option>
+            <option value="Cofragem / Andaimes">Cofragem / Andaimes / Estrutura</option>
+          </select>
+        </div>
+        <div>
+          <label>Equipamento / Modelo</label>
+          <input type="text" id="eqp-nome" placeholder="Ex: Renault Master / Serra Esquadria">
+        </div>
+        <div>
+          <label>Matrícula / N.º Série</label>
+          <input type="text" id="eqp-serie" placeholder="Ex: AA-00-BB / SN12345">
+        </div>
+        <div>
+          <label>Estado Atual</label>
+          <select id="eqp-estado">
+            <option value="Disponível">Disponível (Armazém)</option>
+            <option value="Em Obra">Em Obra (Destacado)</option>
+            <option value="Manutenção">Em Manutenção / Oficina</option>
+          </select>
+        </div>
+        <div>
+          <label>Localização / Obra Destacada</label>
+          <input type="text" id="eqp-local" placeholder="Ex: Armazém Esposende / Obra Chartres">
+        </div>
+        <div>
+          <label>Responsável / Condutor</label>
+          <input type="text" id="eqp-resp" placeholder="Ex: Carlos Ferreira / Daniel">
+        </div>
+        <div>
+          <label>Observações / Inspeção / Revisão</label>
+          <input type="text" id="eqp-notas" placeholder="Ex: IPO até 10/2027 | Revisão feita">
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="saveEquipamento()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          Guardar Equipamento / Atualizar Localização
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtros rápidos da Frota -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <h3 style="margin:0;">Inventário Ativo (<span id="eqp-count">0</span> itens)</h3>
+      <div style="display:flex; gap:8px;">
+        <select id="filtro-eqp-tipo" onchange="renderFrota()">
+          <option value="Todos">Todas as Categorias</option>
+          <option value="Veículo">Veículos</option>
+          <option value="Maquinaria Pesada">Maquinaria Pesada</option>
+          <option value="Ferramenta Elétrica">Ferramentas</option>
+          <option value="Cofragem / Andaimes">Cofragem / Andaimes</option>
+        </select>
+        <select id="filtro-eqp-estado" onchange="renderFrota()">
+          <option value="Todos">Todos os Estados</option>
+          <option value="Disponível">Disponível (Armazém)</option>
+          <option value="Em Obra">Em Obra</option>
+          <option value="Manutenção">Manutenção</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Categoria</th>
+            <th>Equipamento / Matrícula</th>
+            <th>Localização / Obra</th>
+            <th>Responsável</th>
+            <th>Estado</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="frota-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ABA 4: ANÁLISE E GRÁFICOS -->
   <div id="tab-analise" class="panel">
     <h2>Análise de Faturação e Rentabilidade</h2>
     <div class="kpi-grid">
@@ -637,6 +759,7 @@
 
   let sb = null;
   let orcamentos = JSON.parse(localStorage.getItem('ic_orcamentos') || '[]');
+  let equipamentos = JSON.parse(localStorage.getItem('ic_equipamentos') || '[]');
   let chartMensal = null;
   let chartPais = null;
 
@@ -664,6 +787,7 @@
       await loadFromCloud();
     }
     renderLista();
+    renderFrota();
   };
 
   function fmt(val) {
@@ -687,6 +811,7 @@
     }
 
     if (id === 'tab-lista') renderLista();
+    if (id === 'tab-frota') renderFrota();
     if (id === 'tab-analise') renderCharts();
   }
 
@@ -788,12 +913,118 @@
       updateSyncStatus('A guardar na nuvem...', '#FEF3C7', '#92400E');
       const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
       if (!error) {
-        updateSyncStatus(`Nuvem Sincronizada (${orcamentos.length}) ✓`, '#DCFCE7', '#166534');
+        updateSyncStatus(`Nuvem Sincronizada (${orcamentos.length + equipamentos.length}) ✓`, '#DCFCE7', '#166534');
       } else {
         updateSyncStatus('Erro ao gravar: ' + error.message, '#FEE2E2', '#991B1B');
         alert('Erro do Supabase: ' + error.message);
       }
     }
+  }
+
+  // =========================================================================
+  // GESTÃO DE MAQUINARIA & VEÍCULOS
+  // =========================================================================
+  async function saveEquipamento() {
+    const id = document.getElementById('eqp-id').value || 'EQP_' + Date.now();
+    const reg = {
+      id,
+      cod: document.getElementById('eqp-cod').value || 'S/C',
+      tipo: document.getElementById('eqp-tipo').value,
+      nome: document.getElementById('eqp-nome').value || 'Equipamento',
+      serie: document.getElementById('eqp-serie').value,
+      estado: document.getElementById('eqp-estado').value,
+      local: document.getElementById('eqp-local').value || 'Armazém Esposende',
+      resp: document.getElementById('eqp-resp').value,
+      notas: document.getElementById('eqp-notas').value
+    };
+
+    const idx = equipamentos.findIndex(e => e.id === id);
+    if (idx >= 0) equipamentos[idx] = reg;
+    else equipamentos.unshift(reg);
+
+    localStorage.setItem('ic_equipamentos', JSON.stringify(equipamentos));
+    resetEquipForm();
+    renderFrota();
+
+    if (sb) {
+      updateSyncStatus('A guardar frota...', '#FEF3C7', '#92400E');
+      const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
+      if (!error) {
+        updateSyncStatus(`Nuvem Sincronizada (${orcamentos.length + equipamentos.length}) ✓`, '#DCFCE7', '#166534');
+      } else {
+        updateSyncStatus('Erro ao gravar: ' + error.message, '#FEE2E2', '#991B1B');
+      }
+    }
+  }
+
+  function editEquipamento(id) {
+    const e = equipamentos.find(x => x.id === id);
+    if (!e) return;
+    document.getElementById('eqp-id').value = e.id;
+    document.getElementById('eqp-cod').value = e.cod || '';
+    document.getElementById('eqp-tipo').value = e.tipo || 'Veículo';
+    document.getElementById('eqp-nome').value = e.nome || '';
+    document.getElementById('eqp-serie').value = e.serie || '';
+    document.getElementById('eqp-estado').value = e.estado || 'Disponível';
+    document.getElementById('eqp-local').value = e.local || '';
+    document.getElementById('eqp-resp').value = e.resp || '';
+    document.getElementById('eqp-notas').value = e.notas || '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function deleteEquipamento(id) {
+    if (!confirm('Remover este equipamento do inventário?')) return;
+    equipamentos = equipamentos.filter(e => e.id !== id);
+    localStorage.setItem('ic_equipamentos', JSON.stringify(equipamentos));
+    renderFrota();
+    if (sb) {
+      await sb.from('orcamentos').delete().eq('id', id);
+      updateSyncStatus(`Nuvem Sincronizada (${orcamentos.length + equipamentos.length}) ✓`, '#DCFCE7', '#166534');
+    }
+  }
+
+  function resetEquipForm() {
+    document.getElementById('eqp-id').value = '';
+    document.getElementById('eqp-cod').value = '';
+    document.getElementById('eqp-nome').value = '';
+    document.getElementById('eqp-serie').value = '';
+    document.getElementById('eqp-estado').value = 'Disponível';
+    document.getElementById('eqp-local').value = '';
+    document.getElementById('eqp-resp').value = '';
+    document.getElementById('eqp-notas').value = '';
+  }
+
+  function renderFrota() {
+    const fTipo = document.getElementById('filtro-eqp-tipo').value;
+    const fEst = document.getElementById('filtro-eqp-estado').value;
+    const tbody = document.getElementById('frota-body');
+    tbody.innerHTML = '';
+
+    const filtrados = equipamentos.filter(e =>
+      (fTipo === 'Todos' || e.tipo === fTipo) && (fEst === 'Todos' || e.estado === fEst)
+    );
+    document.getElementById('eqp-count').textContent = filtrados.length;
+
+    filtrados.forEach(e => {
+      let badgeClass = 'st-Disponivel';
+      if (e.estado === 'Em Obra') badgeClass = 'st-Obra';
+      if (e.estado === 'Manutenção') badgeClass = 'st-Manutencao';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${e.cod || '-'}</strong></td>
+        <td>${e.tipo}</td>
+        <td><strong>${e.nome}</strong>${e.serie ? `<br><span style="font-size:12px;color:var(--muted)">${e.serie}</span>` : ''}</td>
+        <td><strong>${e.local || '-'}</strong>${e.notas ? `<br><span style="font-size:11px;color:var(--muted)">${e.notas}</span>` : ''}</td>
+        <td>${e.resp || '-'}</td>
+        <td><span class="badge ${badgeClass}">${e.estado}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-navy" style="padding:5px 9px;" onclick="editEquipamento('${e.id}')">Editar / Mover</button>
+          <button class="btn btn-danger" onclick="deleteEquipamento('${e.id}')">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
   }
 
   async function loadFromCloud() {
@@ -805,10 +1036,13 @@
       return;
     }
     if (data) {
-      orcamentos = data.map(r => r.dados);
+      orcamentos = data.filter(r => !r.id.startsWith('EQP_')).map(r => r.dados);
+      equipamentos = data.filter(r => r.id.startsWith('EQP_')).map(r => r.dados);
       localStorage.setItem('ic_orcamentos', JSON.stringify(orcamentos));
-      updateSyncStatus(`Nuvem Sincronizada (${orcamentos.length}) ✓`, '#DCFCE7', '#166534');
+      localStorage.setItem('ic_equipamentos', JSON.stringify(equipamentos));
+      updateSyncStatus(`Nuvem Sincronizada (${orcamentos.length + equipamentos.length}) ✓`, '#DCFCE7', '#166534');
       renderLista();
+      renderFrota();
     }
   }
 
@@ -886,18 +1120,18 @@
     const ivaVal = ivaType === '23' ? subtotal * 0.23 : 0;
     const totalFinal = subtotal + ivaVal;
 
-    // Contactos com título em cima e números entre parênteses
+    // Contactos com título em cima, ambos como Administração e números entre parênteses
     const contactosHTML = isFR ? `
       <div style="margin-top:8px; padding-top:8px; border-top:1px solid #E2E8F0; font-size:11px; color:#334155; line-height:1.55;">
         <div style="font-weight:700; color:#041E42; text-transform:uppercase; font-size:10px; letter-spacing:0.5px; margin-bottom:2px;">Contacts</div>
-        <strong>Carlos Ferreira</strong> — Directeur de Travaux (${CONTACTOS_EMPRESA.carlosFR})<br>
-        <strong>Rafael Ferreira</strong> — Gérant • Administration (${CONTACTOS_EMPRESA.rafaelPT})
+        <strong>Carlos Ferreira</strong> — Administration (${CONTACTOS_EMPRESA.carlosFR})<br>
+        <strong>Rafael Ferreira</strong> — Administration (${CONTACTOS_EMPRESA.rafaelPT})
       </div>
     ` : `
       <div style="margin-top:8px; padding-top:8px; border-top:1px solid #E2E8F0; font-size:11px; color:#334155; line-height:1.55;">
         <div style="font-weight:700; color:#041E42; text-transform:uppercase; font-size:10px; letter-spacing:0.5px; margin-bottom:2px;">Contactos</div>
-        <strong>Rafael Ferreira</strong> — Gerente • Administração (${CONTACTOS_EMPRESA.rafaelPT})<br>
-        <strong>Carlos Ferreira</strong> — Diretor de Obra (${CONTACTOS_EMPRESA.carlosFR})
+        <strong>Carlos Ferreira</strong> — Administração (${CONTACTOS_EMPRESA.carlosFR})<br>
+        <strong>Rafael Ferreira</strong> — Administração (${CONTACTOS_EMPRESA.rafaelPT})
       </div>
     `;
 
@@ -974,13 +1208,13 @@
             <img src="Logotipo.png" alt="" onerror="this.style.display='none'" style="height:48px; width:auto; object-fit:contain;">
             <div>
               <div style="font-size:18px; font-weight:800; color:#041E42; letter-spacing:0.4px;">IMAGEM CONCLUÍDA</div>
-              <div style="font-size:9px; letter-spacing:1.8px; color:#64748B; font-weight:600;">CONSTRUÇÃO • TRANSFORMAMOS IDEIAS EM REALIDADE</div>
+              <div style="font-size:9px; letter-spacing:1.6px; color:#64748B; font-weight:600;">CONSTRUÇÃO | TRANSFORMAMOS IDEIAS EM REALIDADE</div>
             </div>
           </div>
           <strong style="color:#0F172A;">Imagem Concluída, Unipessoal, Lda.</strong><br>
           Rua Monte da Guilheta, 98<br>
           4740-013 Antas Esposende<br>
-          <strong>NIF / VAT:</strong> 519 448 910<br>
+          <strong>${isFR ? 'TVA Intracom.:' : 'NIF:'}</strong> ${isFR ? 'PT 519 448 910' : '519 448 910'}<br>
           <strong>E-mail:</strong> imagemconcluida@gmail.com
           ${contactosHTML}
         </div>
@@ -1093,7 +1327,8 @@
   }
 
   function exportBackup() {
-    const blob = new Blob([JSON.stringify(orcamentos, null, 2)], { type: 'application/json' });
+    const backupCompleto = { orcamentos, equipamentos };
+    const blob = new Blob([JSON.stringify(backupCompleto, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `ImagemConcluida_Backup_${new Date().toISOString().slice(0,10)}.json`;
