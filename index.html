@@ -232,8 +232,8 @@
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { background: var(--navy); color: #FFF; text-align: left; padding: 10px; font-weight: 600; }
-    td { padding: 8px; border-bottom: 1px solid var(--border); background: #FFFFFF; }
-    td input { padding: 6px 8px; font-size: 13px; }
+    td { padding: 8px; border-bottom: 1px solid var(--border); background: #FFFFFF; vertical-align: top; }
+    td input, td textarea { padding: 6px 8px; font-size: 13px; }
 
     .internal-box {
       background: #FFF7ED !important; border: 1px dashed var(--orange);
@@ -290,9 +290,9 @@
       #print-area {
         display: block !important;
         width: 100%;
-        padding: 18mm 18mm 15mm 18mm;
+        padding: 16mm 18mm 14mm 18mm;
         background: #FFF;
-        color: #000;
+        color: #0F172A;
       }
     }
   </style>
@@ -341,7 +341,7 @@
 <!-- BACKDROP TELEMÓVEL -->
 <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileMenu()"></div>
 
-<!-- BARRA LATERAL COM ÍCONES VETORIAIS SVG (AZUL & LARANJA) -->
+<!-- BARRA LATERAL COM ÍCONES VETORIAIS SVG -->
 <aside id="sidebar" class="sidebar">
   <button class="nav-item active" onclick="switchTab('tab-novo', this)">
     <span class="nav-icon-wrap">
@@ -406,8 +406,12 @@
         <input type="text" id="orc-nif" placeholder="Ex: PT500000000 / FR...">
       </div>
       <div>
-        <label>Obra / Localização</label>
-        <input type="text" id="orc-obra" placeholder="Ex: Moradia Póvoa / Obra Paris">
+        <label>Morada Cliente (Opcional)</label>
+        <input type="text" id="orc-morada-cliente" placeholder="Ex: Rua..., Código Postal, Cidade">
+      </div>
+      <div>
+        <label>Obra / Projeto</label>
+        <input type="text" id="orc-obra" placeholder="Ex: Moradia Póvoa / Projeto Chartres">
       </div>
       <div>
         <label>País</label>
@@ -445,12 +449,18 @@
       </div>
     </div>
 
-    <div style="margin-top:12px;">
-      <label>Condições de Pagamento (Aparece no PDF)</label>
-      <input type="text" id="orc-pagamento" value="40% na adjudicação, 40% no decorrer dos trabalhos, 20% na conclusão.">
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <label>Condições de Pagamento (Aparece no PDF)</label>
+        <input type="text" id="orc-pagamento" value="40% na adjudicação, 40% no decorrer dos trabalhos, 20% na conclusão.">
+      </div>
+      <div>
+        <label>Notas Técnicas / Exclusões (Opcional — Aparece antes da tabela no PDF)</label>
+        <input type="text" id="orc-notas" placeholder="Ex: Fornecimento e montagem incluídos. Trabalhos elétricos não incluídos.">
+      </div>
     </div>
 
-    <h3>Trabalhos / Serviços a Orçamentar (Visível no PDF)</h3>
+    <h3>Trabalhos / Serviços a Orçamentar (Visível no PDF — suporta várias linhas por item)</h3>
     <div class="table-wrap">
       <table>
         <thead>
@@ -615,10 +625,17 @@
 
 <script>
   // =========================================================================
-  // CONFIGURAÇÃO SUPABASE
+  // CONFIGURAÇÃO SUPABASE & CONTACTOS DA EMPRESA
   // =========================================================================
   const SUPABASE_URL = "https://cedjphiqvealbivysvaa.supabase.co";
   const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlZGpwaGlxdmVhbGJpdnlzdmFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjQ3OTYsImV4cCI6MjExMjMwMDc5Nn0.4_aTrWjShWD0qAKrf-zDteBSoHlu4oSC5Zs7wHIy5WM";
+
+  // Preencha aqui os contactos (deixe "" se não quiser mostrar o número)
+  const CONTACTOS_EMPRESA = {
+    rafaelPT: "", // Ex: "+351 912 345 678"
+    carlosPT: "", // Ex: "+351 912 345 679"
+    carlosFR: ""  // Ex: "+33 6 12 34 56 78"
+  };
 
   let sb = null;
   let orcamentos = JSON.parse(localStorage.getItem('ic_orcamentos') || '[]');
@@ -683,14 +700,14 @@
     recalc();
   }
 
-  function addItem(desc = '', un = 'unid.', qtd = 1, preco = 0) {
+  function addItem(desc = '', un = 'vg', qtd = 1, preco = 0) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><input type="text" class="it-desc" value="${desc}" placeholder="Ex: Montagem de cozinha / Cofragem..."></td>
+      <td><textarea class="it-desc" rows="2" placeholder="Ex: - Montagem de estrutura&#10;- Acabamentos e remates">${desc}</textarea></td>
       <td><input type="text" class="it-un" value="${un}"></td>
       <td><input type="number" class="it-qtd" value="${qtd}" step="0.01" oninput="recalc()"></td>
       <td><input type="number" class="it-preco" value="${preco}" step="0.01" oninput="recalc()"></td>
-      <td class="it-total" style="font-weight:700; color:var(--navy)">0,00 €</td>
+      <td class="it-total" style="font-weight:700; color:var(--navy); padding-top:12px;">0,00 €</td>
       <td><button class="btn btn-danger" onclick="this.closest('tr').remove(); recalc();">✕</button></td>
     `;
     document.getElementById('itens-body').appendChild(tr);
@@ -746,6 +763,7 @@
       num: document.getElementById('orc-num').value || 'S/N',
       cliente: document.getElementById('orc-cliente').value || 'Cliente Diverso',
       nif: document.getElementById('orc-nif').value,
+      moradaCliente: document.getElementById('orc-morada-cliente').value,
       obra: document.getElementById('orc-obra').value,
       pais: document.getElementById('orc-pais').value,
       estado: document.getElementById('orc-estado').value,
@@ -753,6 +771,7 @@
       validade: document.getElementById('orc-validade').value,
       iva: document.getElementById('orc-iva').value,
       pagamento: document.getElementById('orc-pagamento').value,
+      notas: document.getElementById('orc-notas').value,
       itens,
       subtotal,
       custoMO, custoMat, custoDesl,
@@ -800,7 +819,9 @@
     document.getElementById('orc-num').value = '';
     document.getElementById('orc-cliente').value = '';
     document.getElementById('orc-nif').value = '';
+    document.getElementById('orc-morada-cliente').value = '';
     document.getElementById('orc-obra').value = '';
+    document.getElementById('orc-notas').value = '';
     document.getElementById('custo-mo').value = 0;
     document.getElementById('custo-mat').value = 0;
     document.getElementById('custo-desl').value = 0;
@@ -815,6 +836,7 @@
     document.getElementById('orc-num').value = o.num;
     document.getElementById('orc-cliente').value = o.cliente;
     document.getElementById('orc-nif').value = o.nif || '';
+    document.getElementById('orc-morada-cliente').value = o.moradaCliente || '';
     document.getElementById('orc-obra').value = o.obra || '';
     document.getElementById('orc-pais').value = o.pais;
     document.getElementById('orc-estado').value = o.estado;
@@ -822,6 +844,7 @@
     document.getElementById('orc-validade').value = o.validade || '30 dias';
     document.getElementById('orc-iva').value = o.iva;
     document.getElementById('orc-pagamento').value = o.pagamento || '';
+    document.getElementById('orc-notas').value = o.notas || '';
     document.getElementById('custo-mo').value = o.custoMO || 0;
     document.getElementById('custo-mat').value = o.custoMat || 0;
     document.getElementById('custo-desl').value = o.custoDesl || 0;
@@ -859,69 +882,160 @@
   function generatePDF(detalhado) {
     const itens = getItens();
     const subtotal = itens.reduce((s, i) => s + i.total, 0);
+    const pais = document.getElementById('orc-pais').value;
+    const isFR = pais === 'França';
     const ivaType = document.getElementById('orc-iva').value;
     const ivaVal = ivaType === '23' ? subtotal * 0.23 : 0;
     const totalFinal = subtotal + ivaVal;
 
-    let notaIVA = 'IVA à taxa legal em vigor (23%).';
-    if (ivaType === '0-auto') notaIVA = 'IVA — Autoliquidação (Art. 2.º, n.º 1, alínea j) do CIVA).';
-    if (ivaType === '0-intra') notaIVA = 'Isento de IVA — Transmissão Intracomunitária (Art. 14.º do RITI / Autoliquidação).';
+    // Contactos dinâmicos consoante o país
+    const telRafael = CONTACTOS_EMPRESA.rafaelPT ? ` • ${CONTACTOS_EMPRESA.rafaelPT}` : '';
+    const telCarlosFR = CONTACTOS_EMPRESA.carlosFR ? ` • ${CONTACTOS_EMPRESA.carlosFR}` : '';
+    const telCarlosPT = CONTACTOS_EMPRESA.carlosPT ? ` • ${CONTACTOS_EMPRESA.carlosPT}` : '';
+
+    const contactosHTML = isFR ? `
+      <div style="margin-top:6px; padding-top:6px; border-top:1px solid #E2E8F0; font-size:11px; color:#334155;">
+        <strong>Carlos Ferreira</strong> — Directeur de Travaux${telCarlosFR}<br>
+        <strong>Rafael Ferreira</strong> — Gérant • Administration${telRafael}
+      </div>
+    ` : `
+      <div style="margin-top:6px; padding-top:6px; border-top:1px solid #E2E8F0; font-size:11px; color:#334155;">
+        <strong>Rafael Ferreira</strong> — Gerente • Administração${telRafael}<br>
+        <strong>Carlos Ferreira</strong> — Diretor de Obra${telCarlosPT}
+      </div>
+    `;
+
+    // Textos adaptados (Português ou Francês se País = França)
+    const t = isFR ? {
+      docTitle: 'DEVIS',
+      num: 'N.º:',
+      date: 'Date:',
+      val: 'Validité:',
+      client: 'Client:',
+      project: 'Projet:',
+      desc: 'Désignation',
+      un: 'Un.',
+      qtd: 'Qté.',
+      pu: 'Prix Unit.',
+      tot: 'Montant H.T.',
+      sub: 'Total H.T.:',
+      iva: 'TVA:',
+      totalGeral: 'TOTAL GÉNÉRAL:',
+      regime: 'Régime Fiscal:',
+      pag: 'Conditions de Paiement:'
+    } : {
+      docTitle: 'ORÇAMENTO',
+      num: 'N.º:',
+      date: 'Data:',
+      val: 'Validade:',
+      client: 'Cliente:',
+      project: 'Projeto / Obra:',
+      desc: 'Descrição',
+      un: 'Un.',
+      qtd: 'Qtd.',
+      pu: 'Preço Unit.',
+      tot: 'Total',
+      sub: 'Subtotal:',
+      iva: 'IVA:',
+      totalGeral: 'TOTAL GERAL:',
+      regime: 'Regime Fiscal:',
+      pag: 'Condições de Pagamento:'
+    };
+
+    let notaIVA = isFR ? 'TVA au taux légal en vigueur.' : 'IVA à taxa legal em vigor (23%).';
+    if (ivaType === '0-auto') {
+      notaIVA = isFR
+        ? 'Autoliquidation de la TVA par le preneur (Art. 283-2 du CGI / Directive 2006/112/CE).'
+        : 'IVA — Autoliquidação (Art. 2.º, n.º 1, alínea j) do CIVA).';
+    }
+    if (ivaType === '0-intra') {
+      notaIVA = isFR
+        ? 'Exonération de TVA — Prestation / Livraison intracommunautaire (Art. 14.º RITI / Autoliquidation).'
+        : 'Isento de IVA — Transmissão Intracomunitária (Art. 14.º do RITI / Autoliquidação).';
+    }
+
+    const moradaCli = document.getElementById('orc-morada-cliente').value;
+    const nifCli = document.getElementById('orc-nif').value;
+    const obraCli = document.getElementById('orc-obra').value;
+    const notas = document.getElementById('orc-notas').value;
 
     const rowsHTML = itens.map(it => `
       <tr>
-        <td style="padding:9px 8px; border-bottom:1px solid #ddd;">${it.desc}</td>
-        <td style="padding:9px 8px; border-bottom:1px solid #ddd; text-align:center;">${it.un}</td>
-        <td style="padding:9px 8px; border-bottom:1px solid #ddd; text-align:right;">${it.qtd}</td>
-        ${detalhado ? `<td style="padding:9px 8px; border-bottom:1px solid #ddd; text-align:right;">${fmt(it.preco)}</td>
-        <td style="padding:9px 8px; border-bottom:1px solid #ddd; text-align:right;"><strong>${fmt(it.total)}</strong></td>` : ''}
+        <td style="padding:10px 8px; border-bottom:1px solid #E2E8F0; color:#1E293B; white-space:pre-line; line-height:1.45;">${it.desc}</td>
+        <td style="padding:10px 8px; border-bottom:1px solid #E2E8F0; text-align:center; color:#475569; vertical-align:top;">${it.un}</td>
+        <td style="padding:10px 8px; border-bottom:1px solid #E2E8F0; text-align:right; color:#1E293B; vertical-align:top;">${it.qtd}</td>
+        ${detalhado ? `<td style="padding:10px 8px; border-bottom:1px solid #E2E8F0; text-align:right; color:#1E293B; vertical-align:top;">${fmt(it.preco)}</td>
+        <td style="padding:10px 8px; border-bottom:1px solid #E2E8F0; text-align:right; color:#0F172A; vertical-align:top;"><strong>${fmt(it.total)}</strong></td>` : ''}
       </tr>
     `).join('');
 
     document.getElementById('print-area').innerHTML = `
-      <div style="border-bottom:4px solid #041E42; padding-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
-        <div style="display:flex; align-items:center; gap:14px;">
-          <img src="Logotipo.png" alt="Imagem Concluída" style="height:68px; width:auto; object-fit:contain;">
-          <div>
-            <div style="font-size:24px; font-weight:800;"><span style="color:#041E42;">IMAGEM</span> <span style="color:#E87200;">CONCLUÍDA</span></div>
-            <div style="font-size:11px; letter-spacing:2px; color:#041E42; font-weight:700;">CONSTRUÇÃO • TRANSFORMAMOS IDEIAS EM REALIDADE</div>
+      <!-- CABEÇALHO EM 2 COLUNAS -->
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #041E42; padding-bottom:16px; gap:20px;">
+        <!-- Coluna Esquerda: Empresa & Responsáveis -->
+        <div style="font-size:12px; color:#334155; line-height:1.5;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <img src="Logotipo.png" alt="" onerror="this.style.display='none'" style="height:48px; width:auto; object-fit:contain;">
+            <div>
+              <div style="font-size:18px; font-weight:800; color:#041E42; letter-spacing:0.4px;">IMAGEM CONCLUÍDA</div>
+              <div style="font-size:9px; letter-spacing:1.8px; color:#64748B; font-weight:600;">CONSTRUÇÃO • TRANSFORMAMOS IDEIAS EM REALIDADE</div>
+            </div>
+          </div>
+          <strong style="color:#0F172A;">Imagem Concluída, Unipessoal, Lda.</strong><br>
+          Rua Monte da Guilheta, 98 • 4740-013 Antas Esposende<br>
+          <strong>NIF / VAT:</strong> PT 519 448 910<br>
+          <strong>E-mail:</strong> imagemconcluida@gmail.com
+          ${contactosHTML}
+        </div>
+
+        <!-- Coluna Direita: Documento + Cliente -->
+        <div style="text-align:right; font-size:12px; color:#334155; line-height:1.5; min-width:240px;">
+          <div style="font-size:20px; font-weight:800; color:#041E42; letter-spacing:1px; margin-bottom:4px;">${t.docTitle}</div>
+          <div><strong>${t.num}</strong> ${document.getElementById('orc-num').value || '---'}</div>
+          <div><strong>${t.date}</strong> ${document.getElementById('orc-data').value}</div>
+          <div style="margin-bottom:10px;"><strong>${t.val}</strong> ${document.getElementById('orc-validade').value}</div>
+
+          <div style="text-align:left; background:#F8FAFC; border-left:3px solid #041E42; padding:10px 12px; border-radius:0 4px 4px 0;">
+            <div style="font-size:10px; text-transform:uppercase; color:#64748B; font-weight:700; margin-bottom:2px;">${t.client}</div>
+            <strong style="color:#0F172A; font-size:13px;">${document.getElementById('orc-cliente').value}</strong><br>
+            ${moradaCli ? `${moradaCli}<br>` : ''}
+            ${nifCli ? `<strong>NIF / VAT:</strong> ${nifCli}<br>` : ''}
+            ${obraCli ? `<div style="margin-top:4px; color:#041E42;"><strong>${t.project}</strong> ${obraCli} (${pais})</div>` : ''}
           </div>
         </div>
-        <div style="text-align:right; font-size:12px; color:#333;">
-          <strong>ORÇAMENTO N.º ${document.getElementById('orc-num').value || '---'}</strong><br>
-          Data: ${document.getElementById('orc-data').value}<br>
-          Validade: ${document.getElementById('orc-validade').value}
-        </div>
       </div>
 
-      <div style="margin:20px 0; padding:12px; background:#F8FAFC; border-left:4px solid #E87200; font-size:13px;">
-        <strong>Cliente:</strong> ${document.getElementById('orc-cliente').value}<br>
-        <strong>NIF / VAT:</strong> ${document.getElementById('orc-nif').value || 'N/A'}<br>
-        <strong>Local da Obra:</strong> ${document.getElementById('orc-obra').value} (${document.getElementById('orc-pais').value})
-      </div>
+      ${notas ? `
+      <div style="margin-top:14px; font-size:12px; color:#334155; line-height:1.5; padding:6px 0;">
+        ${notas}
+      </div>` : ''}
 
-      <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:15px;">
+      <!-- TABELA DE TRABALHOS -->
+      <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-top:14px;">
         <thead>
           <tr style="background:#041E42 !important; color:#FFF !important;">
-            <th style="padding:10px 8px; text-align:left; background:#041E42; color:#FFF;">Descrição</th>
-            <th style="padding:10px 8px; text-align:center; background:#041E42; color:#FFF;">Un.</th>
-            <th style="padding:10px 8px; text-align:right; background:#041E42; color:#FFF;">Qtd.</th>
-            ${detalhado ? '<th style="padding:10px 8px; text-align:right; background:#041E42; color:#FFF;">Preço Unit.</th><th style="padding:10px 8px; text-align:right; background:#041E42; color:#FFF;">Total</th>' : ''}
+            <th style="padding:10px 8px; text-align:left; background:#041E42; color:#FFF; font-weight:600;">${t.desc}</th>
+            <th style="padding:10px 8px; text-align:center; background:#041E42; color:#FFF; font-weight:600; width:60px;">${t.un}</th>
+            <th style="padding:10px 8px; text-align:right; background:#041E42; color:#FFF; font-weight:600; width:70px;">${t.qtd}</th>
+            ${detalhado ? `<th style="padding:10px 8px; text-align:right; background:#041E42; color:#FFF; font-weight:600; width:100px;">${t.pu}</th><th style="padding:10px 8px; text-align:right; background:#041E42; color:#FFF; font-weight:600; width:110px;">${t.tot}</th>` : ''}
           </tr>
         </thead>
         <tbody>${rowsHTML}</tbody>
       </table>
 
-      <div style="margin-top:20px; text-align:right; font-size:14px;">
-        <div>Subtotal: <strong>${fmt(subtotal)}</strong></div>
-        <div>IVA: <strong>${fmt(ivaVal)}</strong></div>
-        <div style="font-size:18px; color:#041E42; margin-top:6px; border-top:2px solid #E87200; display:inline-block; padding-top:6px;">
-          TOTAL GERAL: <strong style="color:#E87200;">${fmt(totalFinal)}</strong>
+      <!-- TOTAIS NEUTROS E A NEGRITO -->
+      <div style="margin-top:20px; text-align:right; font-size:13px; color:#334155; line-height:1.75;">
+        <div>${t.sub} <strong style="color:#0F172A;">${fmt(subtotal)}</strong></div>
+        <div>${t.iva} <strong style="color:#0F172A;">${fmt(ivaVal)}</strong></div>
+        <div style="font-size:16px; color:#041E42; font-weight:800; margin-top:8px; border-top:2px solid #041E42; display:inline-block; padding-top:6px;">
+          ${t.totalGeral} ${fmt(totalFinal)}
         </div>
       </div>
 
-      <div style="margin-top:30px; font-size:12px; color:#444; border-top:1px solid #ddd; padding-top:12px;">
-        <strong>Regime Fiscal:</strong> ${notaIVA}<br>
-        <strong>Condições de Pagamento:</strong> ${document.getElementById('orc-pagamento').value}
+      <!-- CONDIÇÕES E REGIME FISCAL -->
+      <div style="margin-top:26px; font-size:11.5px; color:#475569; border-top:1px solid #E2E8F0; padding-top:12px; line-height:1.6;">
+        <strong>${t.regime}</strong> ${notaIVA}<br>
+        <strong>${t.pag}</strong> ${document.getElementById('orc-pagamento').value}
       </div>
     `;
     window.print();
