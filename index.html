@@ -272,7 +272,7 @@
     .st-Faturado { background: #FEF3C7; color: #92400E; }
     .st-Pago { background: #DCFCE7; color: #166534; }
 
-    /* ESTILOS DE IMPRESSÃO LIMPA (REMOVE DATA, URL E TÍTULO DO NAVEGADOR) */
+    /* ESTILOS DE IMPRESSÃO LIMPA */
     #print-area { display: none; }
     @page {
       size: A4;
@@ -630,11 +630,9 @@
   const SUPABASE_URL = "https://cedjphiqvealbivysvaa.supabase.co";
   const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlZGpwaGlxdmVhbGJpdnlzdmFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjQ3OTYsImV4cCI6MjExMjMwMDc5Nn0.4_aTrWjShWD0qAKrf-zDteBSoHlu4oSC5Zs7wHIy5WM";
 
-  // Preencha aqui os contactos (deixe "" se não quiser mostrar o número)
   const CONTACTOS_EMPRESA = {
-    rafaelPT: "+351 936 109 728", // Ex: "+351 912 345 678"
-    carlosPT: "", // Ex: "+351 912 345 679"
-    carlosFR: ""  // Ex: "+33 6 12 34 56 78"
+    rafaelPT: "+351 936 109 728",
+    carlosFR: "+33 7 43 05 60 39"
   };
 
   let sb = null;
@@ -888,20 +886,18 @@
     const ivaVal = ivaType === '23' ? subtotal * 0.23 : 0;
     const totalFinal = subtotal + ivaVal;
 
-    // Contactos dinâmicos consoante o país
-    const telRafael = CONTACTOS_EMPRESA.rafaelPT ? ` • ${CONTACTOS_EMPRESA.rafaelPT}` : '';
-    const telCarlosFR = CONTACTOS_EMPRESA.carlosFR ? ` • ${CONTACTOS_EMPRESA.carlosFR}` : '';
-    const telCarlosPT = CONTACTOS_EMPRESA.carlosPT ? ` • ${CONTACTOS_EMPRESA.carlosPT}` : '';
-
+    // Contactos com título em cima e números entre parênteses
     const contactosHTML = isFR ? `
-      <div style="margin-top:6px; padding-top:6px; border-top:1px solid #E2E8F0; font-size:11px; color:#334155;">
-        <strong>Carlos Ferreira</strong> — Directeur de Travaux${telCarlosFR}<br>
-        <strong>Rafael Ferreira</strong> — Gérant • Administration${telRafael}
+      <div style="margin-top:8px; padding-top:8px; border-top:1px solid #E2E8F0; font-size:11px; color:#334155; line-height:1.55;">
+        <div style="font-weight:700; color:#041E42; text-transform:uppercase; font-size:10px; letter-spacing:0.5px; margin-bottom:2px;">Contacts</div>
+        <strong>Carlos Ferreira</strong> — Directeur de Travaux (${CONTACTOS_EMPRESA.carlosFR})<br>
+        <strong>Rafael Ferreira</strong> — Gérant • Administration (${CONTACTOS_EMPRESA.rafaelPT})
       </div>
     ` : `
-      <div style="margin-top:6px; padding-top:6px; border-top:1px solid #E2E8F0; font-size:11px; color:#334155;">
-        <strong>Rafael Ferreira</strong> — Gerente • Administração${telRafael}<br>
-        <strong>Carlos Ferreira</strong> — Diretor de Obra${telCarlosPT}
+      <div style="margin-top:8px; padding-top:8px; border-top:1px solid #E2E8F0; font-size:11px; color:#334155; line-height:1.55;">
+        <div style="font-weight:700; color:#041E42; text-transform:uppercase; font-size:10px; letter-spacing:0.5px; margin-bottom:2px;">Contactos</div>
+        <strong>Rafael Ferreira</strong> — Gerente • Administração (${CONTACTOS_EMPRESA.rafaelPT})<br>
+        <strong>Carlos Ferreira</strong> — Diretor de Obra (${CONTACTOS_EMPRESA.carlosFR})
       </div>
     `;
 
@@ -972,7 +968,7 @@
     document.getElementById('print-area').innerHTML = `
       <!-- CABEÇALHO EM 2 COLUNAS -->
       <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #041E42; padding-bottom:16px; gap:20px;">
-        <!-- Coluna Esquerda: Empresa & Responsáveis -->
+        <!-- Coluna Esquerda: Empresa & Contactos -->
         <div style="font-size:12px; color:#334155; line-height:1.5;">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
             <img src="Logotipo.png" alt="" onerror="this.style.display='none'" style="height:48px; width:auto; object-fit:contain;">
@@ -983,7 +979,7 @@
           </div>
           <strong style="color:#0F172A;">Imagem Concluída, Unipessoal, Lda.</strong><br>
           Rua Monte da Guilheta, 98 • 4740-013 Antas Esposende<br>
-          <strong>NIF / VAT:</strong> 519 448 910<br>
+          <strong>NIF / VAT:</strong> PT 519 448 910<br>
           <strong>E-mail:</strong> imagemconcluida@gmail.com
           ${contactosHTML}
         </div>
