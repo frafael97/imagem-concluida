@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
   <title>Imagem Concluída — Gestão de Orçamentos & Faturação</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
+      color-scheme: light;
       --navy: #041E42;
       --navy-light: #0A3166;
       --orange: #E87200;
@@ -22,11 +24,10 @@
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    body { margin: 0; background: var(--bg) !important; color: var(--text) !important; }
 
-    /* Header Estilo Logotipo */
     header {
-      background: var(--card);
+      background: #FFFFFF !important;
       border-bottom: 3px solid var(--navy);
       padding: 14px 24px;
       display: flex;
@@ -52,12 +53,11 @@
     .brand-sub { font-size: 11px; color: var(--navy); letter-spacing: 2px; font-weight: 600; }
 
     .sync-badge {
-      font-size: 12px; padding: 5px 10px; border-radius: 20px;
-      background: #EFF6FF; color: var(--navy); border: 1px solid #BFDBFE;
-      font-weight: 600;
+      font-size: 12px; padding: 6px 12px; border-radius: 20px;
+      background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
+      font-weight: 600; max-width: 340px;
     }
 
-    /* Navegação */
     nav {
       display: flex; gap: 8px; padding: 16px 24px 0; max-width: 1280px; margin: 0 auto;
       flex-wrap: wrap;
@@ -72,7 +72,7 @@
 
     main { max-width: 1280px; margin: 0 auto 40px; padding: 0 24px; }
     .panel {
-      display: none; background: var(--card); border-radius: 0 12px 12px 12px;
+      display: none; background: #FFFFFF !important; border-radius: 0 12px 12px 12px;
       padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid var(--border);
     }
     .panel.active { display: block; }
@@ -80,31 +80,27 @@
     h2 { color: var(--navy); margin-top: 0; font-size: 18px; border-left: 4px solid var(--orange); padding-left: 10px; }
     h3 { color: var(--navy); font-size: 15px; margin: 20px 0 10px; }
 
-    /* Formulários */
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%; padding: 9px 11px; border: 1px solid var(--border);
-      border-radius: 6px; font-size: 14px; background: #FFF; color: var(--text);
+      border-radius: 6px; font-size: 14px; background: #FFFFFF !important; color: #1E293B !important;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange); }
 
-    /* Tabela de Itens */
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { background: var(--navy); color: #FFF; text-align: left; padding: 10px; font-weight: 600; }
-    td { padding: 8px; border-bottom: 1px solid var(--border); }
+    td { padding: 8px; border-bottom: 1px solid var(--border); background: #FFFFFF; }
     td input { padding: 6px 8px; font-size: 13px; }
 
-    /* Caixa de Custos Internos */
     .internal-box {
-      background: #FFF7ED; border: 1px dashed var(--orange);
+      background: #FFF7ED !important; border: 1px dashed var(--orange);
       border-radius: 8px; padding: 16px; margin-top: 18px;
     }
     .internal-box h3 { color: var(--orange); margin-top: 0; }
 
-    /* Botões */
     .btn {
       padding: 10px 16px; border: none; border-radius: 6px; font-weight: 600;
       cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
@@ -116,10 +112,9 @@
     .btn-outline { background: #FFF; color: var(--navy); border: 1px solid var(--navy); }
     .btn-danger { background: #FEE2E2; color: var(--danger); padding: 6px 10px; }
 
-    /* KPIs & Resumos */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .kpi-card {
-      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+      background: #F8FAFC !important; border: 1px solid var(--border); border-radius: 10px;
       padding: 16px; border-top: 4px solid var(--navy);
     }
     .kpi-card.accent { border-top-color: var(--orange); }
@@ -134,7 +129,6 @@
     .st-Faturado { background: #FEF3C7; color: #92400E; }
     .st-Pago { background: #DCFCE7; color: #166534; }
 
-    /* Área de Impressão PDF */
     #print-area { display: none; }
     @media print {
       body * { visibility: hidden; }
@@ -157,7 +151,8 @@
     </div>
   </div>
   <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-    <span id="sync-status" class="sync-badge">Modo Local (Offline Pronto)</span>
+    <span id="sync-status" class="sync-badge">A ligar à nuvem...</span>
+    <button class="btn btn-outline" onclick="loadFromCloud()">↻ Sincronizar</button>
     <button class="btn btn-outline" onclick="exportBackup()">⬇ Backup JSON</button>
   </div>
 </header>
@@ -253,7 +248,7 @@
     </div>
     <button class="btn btn-navy" style="margin-top:10px;" onclick="addItem()">+ Adicionar Linha</button>
 
-    <!-- CUSTOS INTERNOS (NÃO VÃO PARA O PDF) -->
+    <!-- CUSTOS INTERNOS -->
     <div class="internal-box">
       <h3>🔒 Controlo Interno de Custos e Margem (Invisível no PDF do Cliente)</h3>
       <div class="grid-3">
@@ -369,30 +364,47 @@
   </div>
 </main>
 
-<!-- MODELO DE PDF PARA IMPRESSÃO -->
 <div id="print-area"></div>
 
 <script>
   // =========================================================================
-  // CONFIGURAÇÃO SUPABASE (Cola aqui a URL e a Chave do teu projeto Supabase)
+  // CONFIGURAÇÃO SUPABASE
   // =========================================================================
-  const SUPABASE_URL = "https://cedjphiqvealbivysvaa.supabase.co"; 
-  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlZGpwaGlxdmVhbGJpdnlzdmFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjQ3OTYsImV4cCI6MjExMjMwMDc5Nn0.4_aTrWjShWD0qAKrf-zDteBSoHlu4oSC5Zs7wHIy5WM"; 
+  const SUPABASE_URL = "https://cedjphiqvealbivysvaa.supabase.co";
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNlZGpwaGlxdmVhbGJpdnlzdmFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjQ3OTYsImV4cCI6MjExMjMwMDc5Nn0.4_aTrWjShWD0qAKrf-zDteBSoHlu4oSC5Zs7wHIy5WM";
 
   let sb = null;
-  if (SUPABASE_URL && SUPABASE_KEY) {
-    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  }
-
   let orcamentos = JSON.parse(localStorage.getItem('ic_orcamentos') || '[]');
   let chartMensal = null;
   let chartPais = null;
 
-  // Inicialização
+  function updateSyncStatus(txt, bg, color) {
+    const el = document.getElementById('sync-status');
+    el.textContent = txt;
+    el.style.background = bg;
+    el.style.color = color;
+    el.style.borderColor = color;
+  }
+
+  function initSupabase() {
+    if (typeof window.supabase === 'undefined') {
+      updateSyncStatus('Erro: Sem internet para carregar Supabase', '#FEE2E2', '#991B1B');
+      return false;
+    }
+    if (!SUPABASE_KEY || SUPABASE_KEY.includes('COLA_AQUI')) {
+      updateSyncStatus('Falta colar a chave anon public no código', '#FEF3C7', '#92400E');
+      return false;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    return true;
+  }
+
   window.onload = async () => {
     document.getElementById('orc-data').valueAsDate = new Date();
     addItem();
-    await loadFromCloud();
+    if (initSupabase()) {
+      await loadFromCloud();
+    }
     renderLista();
   };
 
@@ -502,27 +514,33 @@
     document.getElementById('orc-id').value = id;
 
     if (sb) {
+      updateSyncStatus('A guardar na nuvem...', '#FEF3C7', '#92400E');
       const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
-      if (!error) updateSyncStatus('Sincronizado com Nuvem ✓', '#DCFCE7', '#166534');
-      else updateSyncStatus('Erro na Nuvem (Guardado Local)', '#FEE2E2', '#991B1B');
+      if (!error) {
+        updateSyncStatus('Nuvem Sincronizada ✓', '#DCFCE7', '#166534');
+      } else {
+        updateSyncStatus('Erro ao gravar: ' + error.message, '#FEE2E2', '#991B1B');
+        alert('Erro do Supabase: ' + error.message);
+      }
     } else {
-      alert('Orçamento guardado localmente! (Configure o Supabase para sincronizar entre dispositivos)');
+      alert('Guardado apenas localmente (verifica o aviso no canto superior direito).');
     }
   }
 
   async function loadFromCloud() {
-    if (!sb) return;
+    if (!sb && !initSupabase()) return;
+    updateSyncStatus('A sincronizar...', '#FEF3C7', '#92400E');
     const { data, error } = await sb.from('orcamentos').select('*');
-    if (!error && data) {
+    if (error) {
+      updateSyncStatus('Erro: ' + error.message, '#FEE2E2', '#991B1B');
+      return;
+    }
+    if (data) {
       orcamentos = data.map(r => r.dados);
       localStorage.setItem('ic_orcamentos', JSON.stringify(orcamentos));
-      updateSyncStatus('Nuvem Sincronizada ✓', '#DCFCE7', '#166534');
+      updateSyncStatus(`Nuvem Sincronizada (${orcamentos.length}) ✓`, '#DCFCE7', '#166534');
+      renderLista();
     }
-  }
-
-  function updateSyncStatus(txt, bg, color) {
-    const el = document.getElementById('sync-status');
-    el.textContent = txt; el.style.background = bg; el.style.color = color;
   }
 
   function resetForm() {
