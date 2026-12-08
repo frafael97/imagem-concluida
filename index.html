@@ -21,61 +21,190 @@
       --muted: #64748B;
       --success: #16A34A;
       --danger: #DC2626;
+      --sidebar-collapsed: 64px;
+      --sidebar-expanded: 250px;
+      --header-h: 68px;
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg) !important; color: var(--text) !important; }
+    body { margin: 0; background: var(--bg) !important; color: var(--text) !important; overflow-x: hidden; }
 
+    /* HEADER SUPERIOR */
     header {
       background: #FFFFFF !important;
       border-bottom: 3px solid var(--navy);
-      padding: 14px 24px;
+      padding: 0 20px;
+      height: var(--header-h);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 100;
+      left: 0;
+      right: 0;
+      z-index: 200;
       box-shadow: 0 2px 8px rgba(4, 30, 66, 0.06);
     }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+
+    /* Botão Hamburger (Visível sobretudo em Telemóvel/Tablet) */
+    .menu-toggle {
+      display: none;
+      background: var(--navy);
+      color: #FFF;
+      border: none;
+      border-radius: 6px;
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 6px;
+      width: 38px; height: 38px; border-radius: 6px; flex-shrink: 0;
       background: linear-gradient(90deg, var(--navy) 50%, var(--orange) 50%);
       display: flex; align-items: center; justify-content: center;
       color: #fff; font-weight: 800; font-size: 16px; letter-spacing: 1px;
     }
-    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.1; }
     .brand-title span:first-child { color: var(--navy); }
     .brand-title span:last-child { color: var(--orange); }
-    .brand-sub { font-size: 11px; color: var(--navy); letter-spacing: 2px; font-weight: 600; }
+    .brand-sub { font-size: 10px; color: var(--navy); letter-spacing: 2px; font-weight: 600; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
 
     .sync-badge {
       font-size: 12px; padding: 6px 12px; border-radius: 20px;
       background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
-      font-weight: 600; max-width: 340px;
+      font-weight: 600; white-space: nowrap;
     }
 
-    nav {
-      display: flex; gap: 8px; padding: 16px 24px 0; max-width: 1280px; margin: 0 auto;
-      flex-wrap: wrap;
+    /* BARRA LATERAL (SIDEBAR) */
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-collapsed);
+      background: var(--navy);
+      color: #FFFFFF;
+      z-index: 150;
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 0;
+      box-shadow: 2px 0 12px rgba(4, 30, 66, 0.12);
     }
-    .tab-btn {
-      padding: 10px 18px; border: none; border-radius: 8px 8px 0 0;
-      background: #E2E8F0; color: var(--navy); font-weight: 600; cursor: pointer;
-      font-size: 14px; transition: all 0.2s;
-    }
-    .tab-btn.active { background: var(--navy); color: #FFFFFF; }
-    .tab-btn:hover:not(.active) { background: #CBD5E1; }
 
-    main { max-width: 1280px; margin: 0 auto 40px; padding: 0 24px; }
+    /* Expansão ao passar o rato no PC */
+    @media (hover: hover) and (min-width: 769px) {
+      .sidebar:hover {
+        width: var(--sidebar-expanded);
+      }
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 14px 20px;
+      background: transparent;
+      border: none;
+      border-left: 4px solid transparent;
+      color: #CBD5E1;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+    }
+
+    .nav-item.active {
+      background: rgba(232, 114, 0, 0.16);
+      border-left-color: var(--orange);
+      color: #FFFFFF;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    @media (hover: hover) and (min-width: 769px) {
+      .sidebar:hover .nav-label {
+        opacity: 1;
+      }
+    }
+
+    /* Fundo escuro ao abrir menu no telemóvel */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 30, 66, 0.45);
+      z-index: 140;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* CONTEÚDO PRINCIPAL */
+    main {
+      margin-top: var(--header-h);
+      margin-left: var(--sidebar-collapsed);
+      padding: 24px;
+      max-width: 1360px;
+      transition: margin-left 0.25s ease;
+    }
+
     .panel {
-      display: none; background: #FFFFFF !important; border-radius: 0 12px 12px 12px;
-      padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid var(--border);
+      display: none;
+      background: #FFFFFF !important;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
     }
     .panel.active { display: block; }
+
+    /* RESPONSIVIDADE TELEMÓVEL / TABLET */
+    @media (max-width: 768px) {
+      .menu-toggle { display: flex; }
+      .brand-sub { display: none; }
+      .btn-text { display: none; }
+      .sidebar {
+        width: var(--sidebar-expanded);
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .sidebar.mobile-open .nav-label {
+        opacity: 1;
+      }
+      main {
+        margin-left: 0;
+        padding: 16px;
+      }
+    }
 
     h2 { color: var(--navy); margin-top: 0; font-size: 18px; border-left: 4px solid var(--orange); padding-left: 10px; }
     h3 { color: var(--navy); font-size: 15px; margin: 20px 0 10px; }
@@ -102,7 +231,7 @@
     .internal-box h3 { color: var(--orange); margin-top: 0; }
 
     .btn {
-      padding: 10px 16px; border: none; border-radius: 6px; font-weight: 600;
+      padding: 9px 14px; border: none; border-radius: 6px; font-weight: 600;
       cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-primary { background: var(--orange); color: #FFF; }
@@ -143,25 +272,41 @@
 <body>
 
 <header>
-  <div class="brand">
-    <div class="brand-icon">IC</div>
-    <div>
-      <div class="brand-title"><span>IMAGEM</span> <span>CONCLUÍDA</span></div>
-      <div class="brand-sub">ORÇAMENTOS & FATURAÇÃO</div>
+  <div class="header-left">
+    <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Abrir Menu">☰</button>
+    <div class="brand">
+      <div class="brand-icon">IC</div>
+      <div>
+        <div class="brand-title"><span>IMAGEM</span> <span>CONCLUÍDA</span></div>
+        <div class="brand-sub">ORÇAMENTOS & FATURAÇÃO</div>
+      </div>
     </div>
   </div>
-  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+  <div class="header-actions">
     <span id="sync-status" class="sync-badge">A ligar à nuvem...</span>
-    <button class="btn btn-outline" onclick="loadFromCloud()">↻ Sincronizar</button>
-    <button class="btn btn-outline" onclick="exportBackup()">⬇ Backup</button>
+    <button class="btn btn-outline" onclick="loadFromCloud()" title="Sincronizar">↻ <span class="btn-text">Sincronizar</span></button>
+    <button class="btn btn-outline" onclick="exportBackup()" title="Descarregar Backup">⬇ <span class="btn-text">Backup</span></button>
   </div>
 </header>
 
-<nav>
-  <button class="tab-btn active" onclick="switchTab('tab-novo', this)">+ Novo / Editar Orçamento</button>
-  <button class="tab-btn" onclick="switchTab('tab-lista', this)">Orçamentos & Faturação</button>
-  <button class="tab-btn" onclick="switchTab('tab-analise', this)">Análise & Gráficos</button>
-</nav>
+<!-- BACKDROP TELEMÓVEL -->
+<div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileMenu()"></div>
+
+<!-- BARRA LATERAL -->
+<aside id="sidebar" class="sidebar">
+  <button class="nav-item active" onclick="switchTab('tab-novo', this)">
+    <span class="nav-icon">➕</span>
+    <span class="nav-label">Novo / Editar Orçamento</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('tab-lista', this)">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">Orçamentos & Faturação</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('tab-analise', this)">
+    <span class="nav-icon">📊</span>
+    <span class="nav-label">Análise & Gráficos</span>
+  </button>
+</aside>
 
 <main>
   <!-- ABA 1: NOVO ORÇAMENTO -->
@@ -388,11 +533,7 @@
 
   function initSupabase() {
     if (typeof window.supabase === 'undefined') {
-      updateSyncStatus('Erro: Sem internet para carregar Supabase', '#FEE2E2', '#991B1B');
-      return false;
-    }
-    if (!SUPABASE_KEY || SUPABASE_KEY.includes('COLA_AQUI')) {
-      updateSyncStatus('Falta colar a chave anon public no código', '#FEF3C7', '#92400E');
+      updateSyncStatus('Erro: Sem internet', '#FEE2E2', '#991B1B');
       return false;
     }
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -412,11 +553,23 @@
     return Number(val || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   }
 
+  function toggleMobileMenu() {
+    document.getElementById('sidebar').classList.toggle('mobile-open');
+    document.getElementById('sidebar-backdrop').classList.toggle('open');
+  }
+
   function switchTab(id, btn) {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     btn.classList.add('active');
+
+    // Fecha o menu automaticamente se estiver aberto no telemóvel
+    if (window.innerWidth <= 768) {
+      document.getElementById('sidebar').classList.remove('mobile-open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
     if (id === 'tab-lista') renderLista();
     if (id === 'tab-analise') renderCharts();
   }
@@ -517,13 +670,11 @@
       updateSyncStatus('A guardar na nuvem...', '#FEF3C7', '#92400E');
       const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
       if (!error) {
-        updateSyncStatus('Nuvem Sincronizada ✓', '#DCFCE7', '#166534');
+        updateSyncStatus(`Nuvem Sincronizada (${orcamentos.length}) ✓`, '#DCFCE7', '#166534');
       } else {
         updateSyncStatus('Erro ao gravar: ' + error.message, '#FEE2E2', '#991B1B');
         alert('Erro do Supabase: ' + error.message);
       }
-    } else {
-      alert('Guardado apenas localmente (verifica o aviso no canto superior direito).');
     }
   }
 
@@ -577,7 +728,7 @@
     document.getElementById('itens-body').innerHTML = '';
     (o.itens || []).forEach(it => addItem(it.desc, it.un, it.qtd, it.preco));
     recalc();
-    switchTab('tab-novo', document.querySelectorAll('.tab-btn')[0]);
+    switchTab('tab-novo', document.querySelectorAll('.nav-item')[0]);
   }
 
   function renderLista() {
