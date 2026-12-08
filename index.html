@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imagem Concluída — Gestão de Orçamentos & Faturação</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy: #041E42;
+      --navy-light: #0A3166;
+      --orange: #E87200;
+      --orange-hover: #CC6300;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #1E293B;
+      --muted: #64748B;
+      --success: #16A34A;
+      --danger: #DC2626;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    /* Header Estilo Logotipo */
+    header {
+      background: var(--card);
+      border-bottom: 3px solid var(--navy);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(4, 30, 66, 0.06);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 6px;
+      background: linear-gradient(90deg, var(--navy) 50%, var(--orange) 50%);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 16px; letter-spacing: 1px;
+    }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-title span:first-child { color: var(--navy); }
+    .brand-title span:last-child { color: var(--orange); }
+    .brand-sub { font-size: 11px; color: var(--navy); letter-spacing: 2px; font-weight: 600; }
+
+    .sync-badge {
+      font-size: 12px; padding: 5px 10px; border-radius: 20px;
+      background: #EFF6FF; color: var(--navy); border: 1px solid #BFDBFE;
+      font-weight: 600;
+    }
+
+    /* Navegação */
+    nav {
+      display: flex; gap: 8px; padding: 16px 24px 0; max-width: 1280px; margin: 0 auto;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px; border: none; border-radius: 8px 8px 0 0;
+      background: #E2E8F0; color: var(--navy); font-weight: 600; cursor: pointer;
+      font-size: 14px; transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--navy); color: #FFFFFF; }
+    .tab-btn:hover:not(.active) { background: #CBD5E1; }
+
+    main { max-width: 1280px; margin: 0 auto 40px; padding: 0 24px; }
+    .panel {
+      display: none; background: var(--card); border-radius: 0 12px 12px 12px;
+      padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid var(--border);
+    }
+    .panel.active { display: block; }
+
+    h2 { color: var(--navy); margin-top: 0; font-size: 18px; border-left: 4px solid var(--orange); padding-left: 10px; }
+    h3 { color: var(--navy); font-size: 15px; margin: 20px 0 10px; }
+
+    /* Formulários */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 14px; background: #FFF; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange); }
+
+    /* Tabela de Itens */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--navy); color: #FFF; text-align: left; padding: 10px; font-weight: 600; }
+    td { padding: 8px; border-bottom: 1px solid var(--border); }
+    td input { padding: 6px 8px; font-size: 13px; }
+
+    /* Caixa de Custos Internos */
+    .internal-box {
+      background: #FFF7ED; border: 1px dashed var(--orange);
+      border-radius: 8px; padding: 16px; margin-top: 18px;
+    }
+    .internal-box h3 { color: var(--orange); margin-top: 0; }
+
+    /* Botões */
+    .btn {
+      padding: 10px 16px; border: none; border-radius: 6px; font-weight: 600;
+      cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--orange); color: #FFF; }
+    .btn-primary:hover { background: var(--orange-hover); }
+    .btn-navy { background: var(--navy); color: #FFF; }
+    .btn-navy:hover { background: var(--navy-light); }
+    .btn-outline { background: #FFF; color: var(--navy); border: 1px solid var(--navy); }
+    .btn-danger { background: #FEE2E2; color: var(--danger); padding: 6px 10px; }
+
+    /* KPIs & Resumos */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; border-top: 4px solid var(--navy);
+    }
+    .kpi-card.accent { border-top-color: var(--orange); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .st-Rascunho { background: #E2E8F0; color: #475569; }
+    .st-Enviado { background: #DBEAFE; color: #1E40AF; }
+    .st-Adjudicado { background: #FFEDD5; color: #9A3412; }
+    .st-Faturado { background: #FEF3C7; color: #92400E; }
+    .st-Pago { background: #DCFCE7; color: #166534; }
+
+    /* Área de Impressão PDF */
+    #print-area { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+        background: #FFF; padding: 20px; color: #000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">IC</div>
+    <div>
+      <div class="brand-title"><span>IMAGEM</span> <span>CONCLUÍDA</span></div>
+      <div class="brand-sub">CONSTRUÇÃO • ORÇAMENTOS & FATURAÇÃO</div>
+    </div>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <span id="sync-status" class="sync-badge">Modo Local (Offline Pronto)</span>
+    <button class="btn btn-outline" onclick="exportBackup()">⬇ Backup JSON</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('tab-novo', this)">+ Novo / Editar Orçamento</button>
+  <button class="tab-btn" onclick="switchTab('tab-lista', this)">Orçamentos & Faturação</button>
+  <button class="tab-btn" onclick="switchTab('tab-analise', this)">Análise & Gráficos</button>
+</nav>
+
+<main>
+  <!-- ABA 1: NOVO ORÇAMENTO -->
+  <div id="tab-novo" class="panel active">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h2>Dados da Proposta / Obra</h2>
+      <button class="btn btn-outline" onclick="resetForm()">Limpar / Novo</button>
+    </div>
+
+    <input type="hidden" id="orc-id">
+    <div class="grid-3">
+      <div>
+        <label>N.º Orçamento</label>
+        <input type="text" id="orc-num" placeholder="Ex: ORC-2026-001">
+      </div>
+      <div>
+        <label>Cliente / Empresa</label>
+        <input type="text" id="orc-cliente" placeholder="Nome do cliente">
+      </div>
+      <div>
+        <label>NIF / VAT Cliente</label>
+        <input type="text" id="orc-nif" placeholder="Ex: PT500000000 / FR...">
+      </div>
+      <div>
+        <label>Obra / Localização</label>
+        <input type="text" id="orc-obra" placeholder="Ex: Moradia Póvoa / Obra Paris">
+      </div>
+      <div>
+        <label>País</label>
+        <select id="orc-pais" onchange="autoRegimeIVA()">
+          <option value="Portugal">Portugal</option>
+          <option value="França">França</option>
+          <option value="Alemanha">Alemanha</option>
+        </select>
+      </div>
+      <div>
+        <label>Estado</label>
+        <select id="orc-estado">
+          <option value="Rascunho">Rascunho</option>
+          <option value="Enviado">Enviado</option>
+          <option value="Adjudicado">Adjudicado (Em Obra)</option>
+          <option value="Faturado">Faturado (Por Receber)</option>
+          <option value="Pago">Pago (Concluído)</option>
+        </select>
+      </div>
+      <div>
+        <label>Data</label>
+        <input type="date" id="orc-data">
+      </div>
+      <div>
+        <label>Validade da Proposta</label>
+        <input type="text" id="orc-validade" value="30 dias">
+      </div>
+      <div>
+        <label>Regime de IVA (PDF Cliente)</label>
+        <select id="orc-iva" onchange="recalc()">
+          <option value="23">IVA Normal (23%)</option>
+          <option value="0-auto">Autoliquidação (IVA devido pelo adquirente)</option>
+          <option value="0-intra">Isento - Transmissão Intracomunitária (Art. 14.º RITI)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label>Condições de Pagamento (Aparece no PDF)</label>
+      <input type="text" id="orc-pagamento" value="40% na adjudicação, 40% no decorrer dos trabalhos, 20% na conclusão.">
+    </div>
+
+    <h3>Trabalhos / Serviços a Orçamentar (Visível no PDF)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:45%">Descrição do Trabalho / Serviço</th>
+            <th style="width:12%">Unidade</th>
+            <th style="width:12%">Qtd.</th>
+            <th style="width:15%">Preço Unit. (€)</th>
+            <th style="width:12%">Total (€)</th>
+            <th style="width:4%"></th>
+          </tr>
+        </thead>
+        <tbody id="itens-body"></tbody>
+      </table>
+    </div>
+    <button class="btn btn-navy" style="margin-top:10px;" onclick="addItem()">+ Adicionar Linha</button>
+
+    <!-- CUSTOS INTERNOS (NÃO VÃO PARA O PDF) -->
+    <div class="internal-box">
+      <h3>🔒 Controlo Interno de Custos e Margem (Invisível no PDF do Cliente)</h3>
+      <div class="grid-3">
+        <div>
+          <label>Custo Mão de Obra (€)</label>
+          <input type="number" id="custo-mo" value="0" step="0.01" oninput="recalc()">
+        </div>
+        <div>
+          <label>Custo Materiais / Consumíveis (€)</label>
+          <input type="number" id="custo-mat" value="0" step="0.01" oninput="recalc()">
+        </div>
+        <div>
+          <label>Deslocações / Estadias / Gasóleo (€)</label>
+          <input type="number" id="custo-desl" value="0" step="0.01" oninput="recalc()">
+        </div>
+      </div>
+      <div class="kpi-grid" style="margin-top:14px; margin-bottom:0;">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Sem IVA (Cliente)</div>
+          <div class="kpi-value" id="res-subtotal">0,00 €</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Custo Interno Total</div>
+          <div class="kpi-value" id="res-custo">0,00 €</div>
+        </div>
+        <div class="kpi-card accent">
+          <div class="kpi-label">Lucro Líquido Estimado</div>
+          <div class="kpi-value" id="res-lucro" style="color:var(--success)">0,00 €</div>
+          <div class="kpi-sub" id="res-margem">Margem: 0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+      <button class="btn btn-primary" onclick="saveOrcamento()">💾 Guardar Orçamento</button>
+      <button class="btn btn-navy" onclick="generatePDF(true)">📄 Gerar PDF (Detalhado)</button>
+      <button class="btn btn-outline" onclick="generatePDF(false)">📄 Gerar PDF (Só Valor Global)</button>
+    </div>
+  </div>
+
+  <!-- ABA 2: LISTA DE ORÇAMENTOS -->
+  <div id="tab-lista" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <h2>Histórico de Orçamentos & Obras</h2>
+      <div style="display:flex; gap:8px;">
+        <select id="filtro-pais" onchange="renderLista()">
+          <option value="Todos">Todos os Países</option>
+          <option value="Portugal">Portugal</option>
+          <option value="França">França</option>
+          <option value="Alemanha">Alemanha</option>
+        </select>
+        <select id="filtro-estado" onchange="renderLista()">
+          <option value="Todos">Todos os Estados</option>
+          <option value="Rascunho">Rascunho</option>
+          <option value="Enviado">Enviado</option>
+          <option value="Adjudicado">Adjudicado</option>
+          <option value="Faturado">Faturado</option>
+          <option value="Pago">Pago</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>N.º</th>
+            <th>Data</th>
+            <th>Cliente / Obra</th>
+            <th>País</th>
+            <th>Valor s/ IVA</th>
+            <th>Lucro Est.</th>
+            <th>Estado</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="lista-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ABA 3: ANÁLISE E GRÁFICOS -->
+  <div id="tab-analise" class="panel">
+    <h2>Análise de Faturação e Rentabilidade</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Faturado + Pago</div>
+        <div class="kpi-value" id="kpi-faturado">0,00 €</div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-label">Por Receber (Faturado)</div>
+        <div class="kpi-value" id="kpi-receber" style="color:var(--orange)">0,00 €</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lucro Total (Obras Ativas/Pagas)</div>
+        <div class="kpi-value" id="kpi-lucro" style="color:var(--success)">0,00 €</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Taxa de Adjudicação</div>
+        <div class="kpi-value" id="kpi-taxa">0%</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div style="background:#F8FAFC; padding:16px; border-radius:10px; border:1px solid var(--border);">
+        <h3 style="margin-top:0;">Orçamentado vs. Faturado/Pago (€)</h3>
+        <canvas id="chartMensal"></canvas>
+      </div>
+      <div style="background:#F8FAFC; padding:16px; border-radius:10px; border:1px solid var(--border);">
+        <h3 style="margin-top:0;">Volume por País (€)</h3>
+        <canvas id="chartPais"></canvas>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODELO DE PDF PARA IMPRESSÃO -->
+<div id="print-area"></div>
+
+<script>
+  // =========================================================================
+  // CONFIGURAÇÃO SUPABASE (Cola aqui a URL e a Chave do teu projeto Supabase)
+  // =========================================================================
+  const SUPABASE_URL = "https://cedjphiqvealbivysvaa.supabase.co/rest/v1/"; 
+  const SUPABASE_KEY = "sb_publishable_n2aPMIXClg-uydqBb1uAYQ_H3ikJjBu"; 
+
+  let sb = null;
+  if (SUPABASE_URL && SUPABASE_KEY) {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+
+  let orcamentos = JSON.parse(localStorage.getItem('ic_orcamentos') || '[]');
+  let chartMensal = null;
+  let chartPais = null;
+
+  // Inicialização
+  window.onload = async () => {
+    document.getElementById('orc-data').valueAsDate = new Date();
+    addItem();
+    await loadFromCloud();
+    renderLista();
+  };
+
+  function fmt(val) {
+    return Number(val || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'tab-lista') renderLista();
+    if (id === 'tab-analise') renderCharts();
+  }
+
+  function autoRegimeIVA() {
+    const pais = document.getElementById('orc-pais').value;
+    const ivaSel = document.getElementById('orc-iva');
+    if (pais !== 'Portugal') ivaSel.value = '0-intra';
+    else ivaSel.value = '23';
+    recalc();
+  }
+
+  function addItem(desc = '', un = 'unid.', qtd = 1, preco = 0) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="it-desc" value="${desc}" placeholder="Ex: Montagem de cozinha / Cofragem..."></td>
+      <td><input type="text" class="it-un" value="${un}"></td>
+      <td><input type="number" class="it-qtd" value="${qtd}" step="0.01" oninput="recalc()"></td>
+      <td><input type="number" class="it-preco" value="${preco}" step="0.01" oninput="recalc()"></td>
+      <td class="it-total" style="font-weight:700; color:var(--navy)">0,00 €</td>
+      <td><button class="btn btn-danger" onclick="this.closest('tr').remove(); recalc();">✕</button></td>
+    `;
+    document.getElementById('itens-body').appendChild(tr);
+    recalc();
+  }
+
+  function getItens() {
+    const rows = document.querySelectorAll('#itens-body tr');
+    return Array.from(rows).map(r => {
+      const desc = r.querySelector('.it-desc').value;
+      const un = r.querySelector('.it-un').value;
+      const qtd = parseFloat(r.querySelector('.it-qtd').value) || 0;
+      const preco = parseFloat(r.querySelector('.it-preco').value) || 0;
+      return { desc, un, qtd, preco, total: qtd * preco };
+    });
+  }
+
+  function recalc() {
+    let subtotal = 0;
+    document.querySelectorAll('#itens-body tr').forEach(r => {
+      const qtd = parseFloat(r.querySelector('.it-qtd').value) || 0;
+      const preco = parseFloat(r.querySelector('.it-preco').value) || 0;
+      const tot = qtd * preco;
+      r.querySelector('.it-total').textContent = fmt(tot);
+      subtotal += tot;
+    });
+
+    const mo = parseFloat(document.getElementById('custo-mo').value) || 0;
+    const mat = parseFloat(document.getElementById('custo-mat').value) || 0;
+    const desl = parseFloat(document.getElementById('custo-desl').value) || 0;
+    const custoTotal = mo + mat + desl;
+    const lucro = subtotal - custoTotal;
+    const margem = subtotal > 0 ? ((lucro / subtotal) * 100).toFixed(1) : 0;
+
+    document.getElementById('res-subtotal').textContent = fmt(subtotal);
+    document.getElementById('res-custo').textContent = fmt(custoTotal);
+    const lucroEl = document.getElementById('res-lucro');
+    lucroEl.textContent = fmt(lucro);
+    lucroEl.style.color = lucro >= 0 ? 'var(--success)' : 'var(--danger)';
+    document.getElementById('res-margem').textContent = `Margem Líquida: ${margem}%`;
+  }
+
+  async function saveOrcamento() {
+    const id = document.getElementById('orc-id').value || 'ORC_' + Date.now();
+    const itens = getItens();
+    const subtotal = itens.reduce((s, i) => s + i.total, 0);
+    const custoMO = parseFloat(document.getElementById('custo-mo').value) || 0;
+    const custoMat = parseFloat(document.getElementById('custo-mat').value) || 0;
+    const custoDesl = parseFloat(document.getElementById('custo-desl').value) || 0;
+
+    const reg = {
+      id,
+      num: document.getElementById('orc-num').value || 'S/N',
+      cliente: document.getElementById('orc-cliente').value || 'Cliente Diverso',
+      nif: document.getElementById('orc-nif').value,
+      obra: document.getElementById('orc-obra').value,
+      pais: document.getElementById('orc-pais').value,
+      estado: document.getElementById('orc-estado').value,
+      data: document.getElementById('orc-data').value,
+      validade: document.getElementById('orc-validade').value,
+      iva: document.getElementById('orc-iva').value,
+      pagamento: document.getElementById('orc-pagamento').value,
+      itens,
+      subtotal,
+      custoMO, custoMat, custoDesl,
+      custoTotal: custoMO + custoMat + custoDesl,
+      lucro: subtotal - (custoMO + custoMat + custoDesl)
+    };
+
+    const idx = orcamentos.findIndex(o => o.id === id);
+    if (idx >= 0) orcamentos[idx] = reg;
+    else orcamentos.unshift(reg);
+
+    localStorage.setItem('ic_orcamentos', JSON.stringify(orcamentos));
+    document.getElementById('orc-id').value = id;
+
+    if (sb) {
+      const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
+      if (!error) updateSyncStatus('Sincronizado com Nuvem ✓', '#DCFCE7', '#166534');
+      else updateSyncStatus('Erro na Nuvem (Guardado Local)', '#FEE2E2', '#991B1B');
+    } else {
+      alert('Orçamento guardado localmente! (Configure o Supabase para sincronizar entre dispositivos)');
+    }
+  }
+
+  async function loadFromCloud() {
+    if (!sb) return;
+    const { data, error } = await sb.from('orcamentos').select('*');
+    if (!error && data) {
+      orcamentos = data.map(r => r.dados);
+      localStorage.setItem('ic_orcamentos', JSON.stringify(orcamentos));
+      updateSyncStatus('Nuvem Sincronizada ✓', '#DCFCE7', '#166534');
+    }
+  }
+
+  function updateSyncStatus(txt, bg, color) {
+    const el = document.getElementById('sync-status');
+    el.textContent = txt; el.style.background = bg; el.style.color = color;
+  }
+
+  function resetForm() {
+    document.getElementById('orc-id').value = '';
+    document.getElementById('orc-num').value = '';
+    document.getElementById('orc-cliente').value = '';
+    document.getElementById('orc-nif').value = '';
+    document.getElementById('orc-obra').value = '';
+    document.getElementById('custo-mo').value = 0;
+    document.getElementById('custo-mat').value = 0;
+    document.getElementById('custo-desl').value = 0;
+    document.getElementById('itens-body').innerHTML = '';
+    addItem();
+  }
+
+  function editOrcamento(id) {
+    const o = orcamentos.find(x => x.id === id);
+    if (!o) return;
+    document.getElementById('orc-id').value = o.id;
+    document.getElementById('orc-num').value = o.num;
+    document.getElementById('orc-cliente').value = o.cliente;
+    document.getElementById('orc-nif').value = o.nif || '';
+    document.getElementById('orc-obra').value = o.obra || '';
+    document.getElementById('orc-pais').value = o.pais;
+    document.getElementById('orc-estado').value = o.estado;
+    document.getElementById('orc-data').value = o.data;
+    document.getElementById('orc-validade').value = o.validade || '30 dias';
+    document.getElementById('orc-iva').value = o.iva;
+    document.getElementById('orc-pagamento').value = o.pagamento || '';
+    document.getElementById('custo-mo').value = o.custoMO || 0;
+    document.getElementById('custo-mat').value = o.custoMat || 0;
+    document.getElementById('custo-desl').value = o.custoDesl || 0;
+
+    document.getElementById('itens-body').innerHTML = '';
+    (o.itens || []).forEach(it => addItem(it.desc, it.un, it.qtd, it.preco));
+    recalc();
+    switchTab('tab-novo', document.querySelectorAll('.tab-btn')[0]);
+  }
+
+  function renderLista() {
+    const fPais = document.getElementById('filtro-pais').value;
+    const fEst = document.getElementById('filtro-estado').value;
+    const tbody = document.getElementById('lista-body');
+    tbody.innerHTML = '';
+
+    orcamentos
+      .filter(o => (fPais === 'Todos' || o.pais === fPais) && (fEst === 'Todos' || o.estado === fEst))
+      .forEach(o => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${o.num}</strong></td>
+          <td>${o.data || '-'}</td>
+          <td><strong>${o.cliente}</strong><br><span style="font-size:12px;color:var(--muted)">${o.obra || ''}</span></td>
+          <td>${o.pais}</td>
+          <td><strong>${fmt(o.subtotal)}</strong></td>
+          <td style="color:${o.lucro >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600">${fmt(o.lucro)}</td>
+          <td><span class="badge st-${o.estado}">${o.estado}</span></td>
+          <td><button class="btn btn-navy" style="padding:5px 10px;" onclick="editOrcamento('${o.id}')">Abrir</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+  }
+
+  function generatePDF(detalhado) {
+    const itens = getItens();
+    const subtotal = itens.reduce((s, i) => s + i.total, 0);
+    const ivaType = document.getElementById('orc-iva').value;
+    const ivaVal = ivaType === '23' ? subtotal * 0.23 : 0;
+    const totalFinal = subtotal + ivaVal;
+
+    let notaIVA = 'IVA à taxa legal em vigor (23%).';
+    if (ivaType === '0-auto') notaIVA = 'IVA — Autoliquidação (Art. 2.º, n.º 1, alínea j) do CIVA).';
+    if (ivaType === '0-intra') notaIVA = 'Isento de IVA — Transmissão Intracomunitária (Art. 14.º do RITI / Autoliquidação).';
+
+    const rowsHTML = itens.map(it => `
+      <tr>
+        <td style="padding:8px; border-bottom:1px solid #ddd;">${it.desc}</td>
+        <td style="padding:8px; border-bottom:1px solid #ddd; text-align:center;">${it.un}</td>
+        <td style="padding:8px; border-bottom:1px solid #ddd; text-align:right;">${it.qtd}</td>
+        ${detalhado ? `<td style="padding:8px; border-bottom:1px solid #ddd; text-align:right;">${fmt(it.preco)}</td>
+        <td style="padding:8px; border-bottom:1px solid #ddd; text-align:right;"><strong>${fmt(it.total)}</strong></td>` : ''}
+      </tr>
+    `).join('');
+
+    document.getElementById('print-area').innerHTML = `
+      <div style="border-bottom:4px solid #041E42; padding-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:26px; font-weight:800;"><span style="color:#041E42;">IMAGEM</span> <span style="color:#E87200;">CONCLUÍDA</span></div>
+          <div style="font-size:12px; letter-spacing:3px; color:#041E42; font-weight:700;">CONSTRUÇÃO • TRANSFORMAMOS IDEIAS EM REALIDADE</div>
+        </div>
+        <div style="text-align:right; font-size:12px; color:#333;">
+          <strong>ORÇAMENTO N.º ${document.getElementById('orc-num').value || '---'}</strong><br>
+          Data: ${document.getElementById('orc-data').value}<br>
+          Validade: ${document.getElementById('orc-validade').value}
+        </div>
+      </div>
+
+      <div style="margin:20px 0; padding:12px; background:#F8FAFC; border-left:4px solid #E87200; font-size:13px;">
+        <strong>Cliente:</strong> ${document.getElementById('orc-cliente').value}<br>
+        <strong>NIF / VAT:</strong> ${document.getElementById('orc-nif').value || 'N/A'}<br>
+        <strong>Local da Obra:</strong> ${document.getElementById('orc-obra').value} (${document.getElementById('orc-pais').value})
+      </div>
+
+      <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:15px;">
+        <thead>
+          <tr style="background:#041E42; color:#FFF;">
+            <th style="padding:10px; text-align:left;">Descrição</th>
+            <th style="padding:10px; text-align:center;">Un.</th>
+            <th style="padding:10px; text-align:right;">Qtd.</th>
+            ${detalhado ? '<th style="padding:10px; text-align:right;">Preço Unit.</th><th style="padding:10px; text-align:right;">Total</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>${rowsHTML}</tbody>
+      </table>
+
+      <div style="margin-top:20px; text-align:right; font-size:14px;">
+        <div>Subtotal: <strong>${fmt(subtotal)}</strong></div>
+        <div>IVA: <strong>${fmt(ivaVal)}</strong></div>
+        <div style="font-size:18px; color:#041E42; margin-top:6px; border-top:2px solid #E87200; display:inline-block; padding-top:6px;">
+          TOTAL GERAL: <strong style="color:#E87200;">${fmt(totalFinal)}</strong>
+        </div>
+      </div>
+
+      <div style="margin-top:30px; font-size:12px; color:#444; border-top:1px solid #ddd; padding-top:12px;">
+        <strong>Regime Fiscal:</strong> ${notaIVA}<br>
+        <strong>Condições de Pagamento:</strong> ${document.getElementById('orc-pagamento').value}
+      </div>
+    `;
+    window.print();
+  }
+
+  function renderCharts() {
+    let faturado = 0, receber = 0, lucroTotal = 0, adjudicados = 0;
+    const porPais = { Portugal: 0, França: 0, Alemanha: 0 };
+    const porMesOrc = {};
+    const porMesFat = {};
+
+    orcamentos.forEach(o => {
+      const mes = (o.data || '2026-01').slice(0, 7);
+      porMesOrc[mes] = (porMesOrc[mes] || 0) + (o.subtotal || 0);
+
+      if (['Adjudicado', 'Faturado', 'Pago'].includes(o.estado)) {
+        adjudicados++;
+        lucroTotal += (o.lucro || 0);
+        porPais[o.pais] = (porPais[o.pais] || 0) + (o.subtotal || 0);
+      }
+      if (['Faturado', 'Pago'].includes(o.estado)) {
+        faturado += (o.subtotal || 0);
+        porMesFat[mes] = (porMesFat[mes] || 0) + (o.subtotal || 0);
+      }
+      if (o.estado === 'Faturado') receber += (o.subtotal || 0);
+    });
+
+    const taxa = orcamentos.length ? ((adjudicados / orcamentos.length) * 100).toFixed(0) : 0;
+    document.getElementById('kpi-faturado').textContent = fmt(faturado);
+    document.getElementById('kpi-receber').textContent = fmt(receber);
+    document.getElementById('kpi-lucro').textContent = fmt(lucroTotal);
+    document.getElementById('kpi-taxa').textContent = `${taxa}%`;
+
+    const meses = Object.keys(porMesOrc).sort();
+    if (chartMensal) chartMensal.destroy();
+    chartMensal = new Chart(document.getElementById('chartMensal'), {
+      type: 'bar',
+      data: {
+        labels: meses,
+        datasets: [
+          { label: 'Orçamentado (€)', data: meses.map(m => porMesOrc[m] || 0), backgroundColor: '#041E42' },
+          { label: 'Faturado/Pago (€)', data: meses.map(m => porMesFat[m] || 0), backgroundColor: '#E87200' }
+        ]
+      }
+    });
+
+    if (chartPais) chartPais.destroy();
+    chartPais = new Chart(document.getElementById('chartPais'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Portugal', 'França', 'Alemanha'],
+        datasets: [{
+          data: [porPais.Portugal, porPais.França, porPais.Alemanha],
+          backgroundColor: ['#041E42', '#E87200', '#3B82F6']
+        }]
+      }
+    });
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(orcamentos, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ImagemConcluida_Backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+</script>
+</body>
+</html>
