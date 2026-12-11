@@ -29,6 +29,114 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg) !important; color: var(--text) !important; overflow-x: hidden; }
 
+    /* ECRÃ DE BLOQUEIO PIN */
+    #pin-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(145deg, #041E42 0%, #072856 100%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #pin-overlay.hidden { display: none !important; }
+
+    .pin-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border-top: 5px solid var(--orange);
+    }
+    .pin-logo {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .pin-brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .pin-brand span:first-child { color: var(--navy); }
+    .pin-brand span:last-child { color: var(--orange); }
+    .pin-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-weight: 600;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--navy);
+      background: transparent;
+      transition: all 0.15s;
+    }
+    .pin-dot.filled {
+      background: var(--orange);
+      border-color: var(--orange);
+      transform: scale(1.1);
+    }
+    .pin-dot.error {
+      border-color: var(--danger);
+      background: var(--danger);
+    }
+
+    .pin-msg {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+      margin-bottom: 16px;
+    }
+
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .pin-key {
+      padding: 15px 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.12s;
+      user-select: none;
+    }
+    .pin-key:hover { background: #E2E8F0; }
+    .pin-key:active { background: var(--navy); color: #FFF; transform: scale(0.96); }
+    .pin-key.action {
+      font-size: 14px;
+      color: var(--muted);
+      background: #FFF;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+
     /* HEADER SUPERIOR */
     header {
       background: #FFFFFF !important;
@@ -359,7 +467,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      header, nav, aside, main, .sidebar-backdrop { display: none !important; }
+      #pin-overlay, header, nav, aside, main, .sidebar-backdrop { display: none !important; }
       #print-area {
         display: block !important;
         width: 100%;
@@ -371,6 +479,38 @@
   </style>
 </head>
 <body>
+
+<!-- ECRÃ INICIAL DE BLOQUEIO POR PIN -->
+<div id="pin-overlay">
+  <div class="pin-card" id="pin-card">
+    <img src="Logotipo.png" alt="Imagem Concluída" onerror="this.style.display='none'" class="pin-logo">
+    <div class="pin-brand"><span>IMAGEM</span> <span>CONCLUÍDA</span></div>
+    <div class="pin-sub">Acesso Reservado • Introduza o PIN</div>
+
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="pin-msg" id="pin-msg"></div>
+
+    <div class="pin-pad">
+      <button type="button" class="pin-key" onclick="pressPin('1')">1</button>
+      <button type="button" class="pin-key" onclick="pressPin('2')">2</button>
+      <button type="button" class="pin-key" onclick="pressPin('3')">3</button>
+      <button type="button" class="pin-key" onclick="pressPin('4')">4</button>
+      <button type="button" class="pin-key" onclick="pressPin('5')">5</button>
+      <button type="button" class="pin-key" onclick="pressPin('6')">6</button>
+      <button type="button" class="pin-key" onclick="pressPin('7')">7</button>
+      <button type="button" class="pin-key" onclick="pressPin('8')">8</button>
+      <button type="button" class="pin-key" onclick="pressPin('9')">9</button>
+      <button type="button" class="pin-key action" onclick="clearPin()">Limpar</button>
+      <button type="button" class="pin-key" onclick="pressPin('0')">0</button>
+      <button type="button" class="pin-key action" onclick="backspacePin()">⌫</button>
+    </div>
+  </div>
+</div>
 
 <header>
   <div class="header-left">
@@ -407,6 +547,12 @@
         <line x1="12" y1="15" x2="12" y2="3" stroke="#E87200"/>
       </svg>
       <span class="btn-text">Backup</span>
+    </button>
+    <button class="btn btn-outline" onclick="lockApp()" title="Bloquear Aplicação">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#041E42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#E87200"/>
+      </svg>
     </button>
   </div>
 </header>
@@ -923,6 +1069,77 @@
 
 <script>
   // =========================================================================
+  // PIN DE ACESSO (Altere aqui os 4 dígitos quando desejar)
+  // =========================================================================
+  const PIN_ACESSO = "1997";
+  let pinBuffer = "";
+
+  function updatePinDots(isError = false) {
+    const dots = document.querySelectorAll('#pin-dots .pin-dot');
+    dots.forEach((d, idx) => {
+      d.classList.remove('filled', 'error');
+      if (isError) d.classList.add('error');
+      else if (idx < pinBuffer.length) d.classList.add('filled');
+    });
+  }
+
+  function pressPin(digit) {
+    if (pinBuffer.length >= 4) return;
+    document.getElementById('pin-msg').textContent = '';
+    pinBuffer += digit;
+    updatePinDots();
+
+    if (pinBuffer.length === 4) {
+      if (pinBuffer === PIN_ACESSO) {
+        sessionStorage.setItem('ic_unlocked', '1');
+        document.getElementById('pin-overlay').classList.add('hidden');
+        pinBuffer = "";
+        updatePinDots();
+      } else {
+        updatePinDots(true);
+        document.getElementById('pin-msg').textContent = 'PIN incorreto. Tente novamente.';
+        const card = document.getElementById('pin-card');
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        setTimeout(() => {
+          pinBuffer = "";
+          updatePinDots();
+        }, 450);
+      }
+    }
+  }
+
+  function backspacePin() {
+    pinBuffer = pinBuffer.slice(0, -1);
+    document.getElementById('pin-msg').textContent = '';
+    updatePinDots();
+  }
+
+  function clearPin() {
+    pinBuffer = "";
+    document.getElementById('pin-msg').textContent = '';
+    updatePinDots();
+  }
+
+  function lockApp() {
+    sessionStorage.removeItem('ic_unlocked');
+    pinBuffer = "";
+    updatePinDots();
+    document.getElementById('pin-msg').textContent = '';
+    document.getElementById('pin-overlay').classList.remove('hidden');
+  }
+
+  // Suporte para teclado numérico no computador enquanto o ecrã de PIN estiver ativo
+  document.addEventListener('keydown', (e) => {
+    const overlay = document.getElementById('pin-overlay');
+    if (overlay.classList.contains('hidden')) return;
+    if (e.key >= '0' && e.key <= '9') pressPin(e.key);
+    else if (e.key === 'Backspace') backspacePin();
+    else if (e.key === 'Escape') clearPin();
+  });
+
+  // =========================================================================
   // CONFIGURAÇÃO SUPABASE & CONTACTOS DA EMPRESA
   // =========================================================================
   const SUPABASE_URL = "https://cedjphiqvealbivysvaa.supabase.co";
@@ -962,6 +1179,9 @@
   }
 
   window.onload = async () => {
+    if (sessionStorage.getItem('ic_unlocked') === '1') {
+      document.getElementById('pin-overlay').classList.add('hidden');
+    }
     document.getElementById('orc-data').valueAsDate = new Date();
     addItem();
     suggestVeiCode();
