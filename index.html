@@ -403,13 +403,23 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { background: var(--navy); color: #FFF; text-align: left; padding: 10px; font-weight: 600; }
     td { padding: 8px; border-bottom: 1px solid var(--border); background: #FFFFFF; vertical-align: top; }
-    td input, td textarea { padding: 6px 8px; font-size: 13px; }
+    td input, td textarea, td select { padding: 6px 8px; font-size: 13px; }
 
     .internal-box {
       background: #FFF7ED !important; border: 1px dashed var(--orange);
-      border-radius: 8px; padding: 16px; margin-top: 18px;
+      border-radius: 10px; padding: 18px; margin-top: 22px;
     }
     .internal-box h3 { color: var(--orange); margin-top: 0; }
+    .internal-box th { background: #7C2D12; color: #FFF; }
+    .internal-box td { background: #FFFBF7; border-bottom-color: #FED7AA; }
+
+    .margin-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      align-items: stretch;
+    }
 
     .equip-box {
       background: #F8FAFC !important; border: 1px solid var(--border);
@@ -432,12 +442,12 @@
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .kpi-card {
-      background: #F8FAFC !important; border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px; border-top: 4px solid var(--navy);
+      background: #FFFFFF !important; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; border-top: 4px solid var(--navy); display: flex; flex-direction: column; justify-content: space-between;
     }
     .kpi-card.accent { border-top-color: var(--orange); }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-    .kpi-value { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 6px; }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; display: inline-block; }
@@ -651,13 +661,13 @@
   <div id="tab-novo" class="panel active">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <h2>Dados da Proposta / Obra</h2>
-      <button class="btn btn-outline" onclick="resetForm()">Limpar / Novo</button>
+      <button class="btn btn-outline" onclick="resetForm()">+ Novo Orçamento</button>
     </div>
 
     <input type="hidden" id="orc-id">
     <div class="grid-3">
       <div>
-        <label>N.º Orçamento</label>
+        <label>N.º Orçamento (Automático por Ano)</label>
         <input type="text" id="orc-num" placeholder="Ex: ORC-2026-001">
       </div>
       <div>
@@ -666,7 +676,7 @@
       </div>
       <div>
         <label>NIF / VAT Cliente</label>
-        <input type="text" id="orc-nif" placeholder="Ex: PT500000000 / FR...">
+        <input type="text" id="orc-nif" placeholder="Ex: 274958333 / FR...">
       </div>
       <div>
         <label>Morada Cliente (Opcional)</label>
@@ -674,15 +684,19 @@
       </div>
       <div>
         <label>Obra / Projeto</label>
-        <input type="text" id="orc-obra" placeholder="Ex: Moradia Póvoa / Projeto Chartres">
+        <input type="text" id="orc-obra" placeholder="Ex: Reformulação de Telhado">
       </div>
       <div>
-        <label>País</label>
-        <select id="orc-pais" onchange="autoRegimeIVA()">
-          <option value="Portugal">Portugal</option>
-          <option value="França">França</option>
-          <option value="Alemanha">Alemanha</option>
-        </select>
+        <label>País (Texto Livre)</label>
+        <input type="text" id="orc-pais" list="paises-sugestoes" value="Portugal" oninput="onPaisChange()" placeholder="Ex: Portugal, França, Alemanha...">
+        <datalist id="paises-sugestoes">
+          <option value="Portugal">
+          <option value="França">
+          <option value="Alemanha">
+          <option value="Bélgica">
+          <option value="Suíça">
+          <option value="Espanha">
+        </datalist>
       </div>
       <div>
         <label>Estado</label>
@@ -695,8 +709,8 @@
         </select>
       </div>
       <div>
-        <label>Data</label>
-        <input type="date" id="orc-data">
+        <label>Data (Atualiza o Ano do N.º)</label>
+        <input type="date" id="orc-data" onchange="onDataChange()">
       </div>
       <div>
         <label>Validade da Proposta</label>
@@ -723,15 +737,15 @@
       </div>
     </div>
 
-    <h3>Trabalhos / Serviços a Orçamentar (Visível no PDF — suporta várias linhas por item)</h3>
+    <h3>1. Proposta ao Cliente — Trabalhos / Serviços (Visível no PDF)</h3>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th style="width:45%">Descrição do Trabalho / Serviço</th>
+            <th style="width:45%">Descrição do Trabalho / Serviço (suporta várias linhas)</th>
             <th style="width:12%">Unidade</th>
             <th style="width:12%">Qtd.</th>
-            <th style="width:15%">Preço Unit. (€)</th>
+            <th style="width:15%">Preço Venda Unit. (€)</th>
             <th style="width:12%">Total (€)</th>
             <th style="width:4%"></th>
           </tr>
@@ -739,44 +753,73 @@
         <tbody id="itens-body"></tbody>
       </table>
     </div>
-    <button class="btn btn-navy" style="margin-top:10px;" onclick="addItem()">+ Adicionar Linha</button>
+    <button class="btn btn-navy" style="margin-top:10px;" onclick="addItem()">+ Adicionar Linha ao Cliente</button>
 
-    <!-- CUSTOS INTERNOS -->
+    <!-- CUSTOS INTERNOS DETALHADOS + SIMULADOR DE MARGEM -->
     <div class="internal-box">
       <h3>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E87200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
-        Controlo Interno de Custos e Margem (Invisível no PDF do Cliente)
+        2. Controlo Interno de Custos & Simulador de Margem (Invisível no PDF)
       </h3>
-      <div class="grid-3">
-        <div>
-          <label>Custo Mão de Obra (€)</label>
-          <input type="number" id="custo-mo" value="0" step="0.01" oninput="recalc()">
-        </div>
-        <div>
-          <label>Custo Materiais / Consumíveis (€)</label>
-          <input type="number" id="custo-mat" value="0" step="0.01" oninput="recalc()">
-        </div>
-        <div>
-          <label>Deslocações / Estadias / Gasóleo (€)</label>
-          <input type="number" id="custo-desl" value="0" step="0.01" oninput="recalc()">
-        </div>
+
+      <div class="table-wrap" style="margin-top:6px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%">Tipo de Custo</th>
+              <th style="width:44%">Descrição do Material / Aluguer / Mão de Obra</th>
+              <th style="width:18%">Custo Estimado (€)</th>
+              <th style="width:12%">Peso</th>
+              <th style="width:4%"></th>
+            </tr>
+          </thead>
+          <tbody id="custos-body"></tbody>
+        </table>
       </div>
-      <div class="kpi-grid" style="margin-top:14px; margin-bottom:0;">
+      <button class="btn btn-outline" style="margin-top:8px; border-color:#EA580C; color:#9A3412;" onclick="addCusto()">+ Adicionar Custo (Material / Máquina / Mão de Obra)</button>
+
+      <!-- PAINEL DE RESUMO E SIMULAÇÃO DE MARGEM -->
+      <div class="margin-bar">
         <div class="kpi-card">
-          <div class="kpi-label">Total Sem IVA (Cliente)</div>
-          <div class="kpi-value" id="res-subtotal">0,00 €</div>
+          <div>
+            <div class="kpi-label">Custo Interno Total</div>
+            <div class="kpi-value" id="res-custo">0,00 €</div>
+          </div>
+          <div class="kpi-sub">Soma de todos os custos acima</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Custo Interno Total</div>
-          <div class="kpi-value" id="res-custo">0,00 €</div>
-        </div>
+
         <div class="kpi-card accent">
-          <div class="kpi-label">Lucro Líquido Estimado</div>
-          <div class="kpi-value" id="res-lucro" style="color:var(--success)">0,00 €</div>
-          <div class="kpi-sub" id="res-margem">Margem: 0%</div>
+          <div>
+            <div class="kpi-label">Margem Pretendida (%)</div>
+            <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
+              <input type="number" id="margem-alvo" value="30" step="1" min="0" max="95" oninput="recalc()" style="font-weight:700; font-size:16px; padding:6px 8px;">
+              <span style="font-weight:800; color:var(--navy);">%</span>
+            </div>
+          </div>
+          <div class="kpi-sub" id="res-sugerido-txt" style="color:var(--navy); font-weight:700;">Venda sugerida: 0,00 €</div>
+        </div>
+
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total Venda (Proposta Cliente)</div>
+            <div class="kpi-value" id="res-subtotal">0,00 €</div>
+          </div>
+          <div style="margin-top:6px;">
+            <button type="button" class="btn btn-navy" style="padding:4px 9px; font-size:11px; width:100%; justify-content:center;" onclick="aplicarPrecoSugerido()">
+              ↑ Aplicar Venda Sugerida
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-card accent">
+          <div>
+            <div class="kpi-label">Lucro Líquido Real</div>
+            <div class="kpi-value" id="res-lucro" style="color:var(--success)">0,00 €</div>
+          </div>
+          <div class="kpi-sub" id="res-margem">Margem real: 0%</div>
         </div>
       </div>
     </div>
@@ -813,14 +856,9 @@
   <div id="tab-lista" class="panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <h2>Histórico de Orçamentos & Obras</h2>
-      <div style="display:flex; gap:8px;">
-        <select id="filtro-pais" onchange="renderLista()">
-          <option value="Todos">Todos os Países</option>
-          <option value="Portugal">Portugal</option>
-          <option value="França">França</option>
-          <option value="Alemanha">Alemanha</option>
-        </select>
-        <select id="filtro-estado" onchange="renderLista()">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="filtro-pais" oninput="renderLista()" placeholder="Filtrar por País..." style="width:160px;">
+        <select id="filtro-estado" onchange="renderLista()" style="width:170px;">
           <option value="Todos">Todos os Estados</option>
           <option value="Rascunho">Rascunho</option>
           <option value="Enviado">Enviado</option>
@@ -1130,7 +1168,6 @@
     document.getElementById('pin-overlay').classList.remove('hidden');
   }
 
-  // Suporte para teclado numérico no computador enquanto o ecrã de PIN estiver ativo
   document.addEventListener('keydown', (e) => {
     const overlay = document.getElementById('pin-overlay');
     if (overlay.classList.contains('hidden')) return;
@@ -1156,6 +1193,7 @@
   let maquinas = JSON.parse(localStorage.getItem('ic_maquinas') || '[]');
   let chartMensal = null;
   let chartPais = null;
+  let precoVendaSugerido = 0;
 
   function updateSyncStatus(txt, bg, color) {
     const el = document.getElementById('sync-status');
@@ -1183,9 +1221,12 @@
       document.getElementById('pin-overlay').classList.add('hidden');
     }
     document.getElementById('orc-data').valueAsDate = new Date();
+    suggestOrcNum();
     addItem();
+    initDefaultCustos();
     suggestVeiCode();
     suggestMaqCode();
+
     if (initSupabase()) {
       await loadFromCloud();
     }
@@ -1232,23 +1273,64 @@
     if (id === 'tab-analise') renderCharts();
   }
 
-  function autoRegimeIVA() {
+  // =========================================================================
+  // NUMERAÇÃO AUTOMÁTICA POR ANO (Ex: ORC-2026-001, ORC-2027-001)
+  // =========================================================================
+  function suggestOrcNum() {
+    if (document.getElementById('orc-id').value) return; // Não altera se estiver a editar existente
+    const dataVal = document.getElementById('orc-data').value;
+    const ano = dataVal ? dataVal.slice(0, 4) : String(new Date().getFullYear());
+    const prefix = `ORC-${ano}-`;
+
+    let maxSeq = 0;
+    orcamentos.forEach(o => {
+      if (o.num && o.num.startsWith(prefix)) {
+        const parteNum = parseInt(o.num.replace(prefix, ''), 10);
+        if (!isNaN(parteNum) && parteNum > maxSeq) maxSeq = parteNum;
+      }
+    });
+
+    const proximo = String(maxSeq + 1).padStart(3, '0');
+    document.getElementById('orc-num').value = `${prefix}${proximo}`;
+  }
+
+  function onDataChange() {
+    suggestOrcNum();
+  }
+
+  function isPaisFranca(paisStr) {
+    const p = (paisStr || '').trim().toLowerCase();
+    return p === 'frança' || p === 'franca' || p === 'france';
+  }
+
+  function isPaisPortugal(paisStr) {
+    const p = (paisStr || '').trim().toLowerCase();
+    return p === 'portugal' || p === '';
+  }
+
+  function onPaisChange() {
     const pais = document.getElementById('orc-pais').value;
     const ivaSel = document.getElementById('orc-iva');
-    if (pais !== 'Portugal') ivaSel.value = '0-intra';
-    else ivaSel.value = '23';
+    if (isPaisPortugal(pais)) {
+      ivaSel.value = '23';
+    } else {
+      ivaSel.value = '0-intra';
+    }
     recalc();
   }
 
+  // =========================================================================
+  // LINHAS DO CLIENTE & CUSTOS INTERNOS DETALHADOS
+  // =========================================================================
   function addItem(desc = '', un = 'vg', qtd = 1, preco = 0) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><textarea class="it-desc" rows="2" placeholder="Ex: - Montagem de estrutura&#10;- Acabamentos e remates">${desc}</textarea></td>
+      <td><textarea class="it-desc" rows="2" placeholder="Ex: - Remoção de telhado existente&#10;- Fornecimento e montagem de painel sandwich">${desc}</textarea></td>
       <td><input type="text" class="it-un" value="${un}"></td>
       <td><input type="number" class="it-qtd" value="${qtd}" step="0.01" oninput="recalc()"></td>
       <td><input type="number" class="it-preco" value="${preco}" step="0.01" oninput="recalc()"></td>
       <td class="it-total" style="font-weight:700; color:var(--navy); padding-top:12px;">0,00 €</td>
-      <td><button class="btn btn-danger" onclick="this.closest('tr').remove(); recalc();">✕</button></td>
+      <td><button type="button" class="btn btn-danger" onclick="this.closest('tr').remove(); recalc();">✕</button></td>
     `;
     document.getElementById('itens-body').appendChild(tr);
     recalc();
@@ -1265,6 +1347,43 @@
     });
   }
 
+  function addCusto(tipo = 'Material', desc = '', valor = 0) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <select class="ct-tipo">
+          <option value="Material" ${tipo === 'Material' ? 'selected' : ''}>Material</option>
+          <option value="Mão de Obra" ${tipo === 'Mão de Obra' ? 'selected' : ''}>Mão de Obra</option>
+          <option value="Aluguer Máquina" ${tipo === 'Aluguer Máquina' ? 'selected' : ''}>Aluguer Máquina</option>
+          <option value="Transporte / Gasóleo" ${tipo === 'Transporte / Gasóleo' ? 'selected' : ''}>Transporte / Gasóleo</option>
+          <option value="Subempreitada / Outros" ${tipo === 'Subempreitada / Outros' ? 'selected' : ''}>Subempreitada / Outros</option>
+        </select>
+      </td>
+      <td><input type="text" class="ct-desc" value="${desc}" placeholder="Ex: Chapa sandwich, viga metálica, areia/cimento..."></td>
+      <td><input type="number" class="ct-val" value="${valor}" step="0.01" oninput="recalc()"></td>
+      <td class="ct-peso" style="color:#9A3412; font-weight:600; padding-top:11px;">0%</td>
+      <td><button type="button" class="btn btn-danger" onclick="this.closest('tr').remove(); recalc();">✕</button></td>
+    `;
+    document.getElementById('custos-body').appendChild(tr);
+    recalc();
+  }
+
+  function initDefaultCustos() {
+    document.getElementById('custos-body').innerHTML = '';
+    addCusto('Mão de Obra', 'Equipa de montagem / execução', 0);
+    addCusto('Material', 'Materiais principais', 0);
+    addCusto('Transporte / Gasóleo', 'Deslocações e transportes', 0);
+  }
+
+  function getCustos() {
+    const rows = document.querySelectorAll('#custos-body tr');
+    return Array.from(rows).map(r => ({
+      tipo: r.querySelector('.ct-tipo').value,
+      desc: r.querySelector('.ct-desc').value,
+      valor: parseFloat(r.querySelector('.ct-val').value) || 0
+    }));
+  }
+
   function recalc() {
     let subtotal = 0;
     document.querySelectorAll('#itens-body tr').forEach(r => {
@@ -1275,28 +1394,75 @@
       subtotal += tot;
     });
 
-    const mo = parseFloat(document.getElementById('custo-mo').value) || 0;
-    const mat = parseFloat(document.getElementById('custo-mat').value) || 0;
-    const desl = parseFloat(document.getElementById('custo-desl').value) || 0;
-    const custoTotal = mo + mat + desl;
-    const lucro = subtotal - custoTotal;
-    const margem = subtotal > 0 ? ((lucro / subtotal) * 100).toFixed(1) : 0;
+    const custoRows = document.querySelectorAll('#custos-body tr');
+    let custoTotal = 0;
+    custoRows.forEach(r => {
+      custoTotal += parseFloat(r.querySelector('.ct-val').value) || 0;
+    });
+    custoRows.forEach(r => {
+      const val = parseFloat(r.querySelector('.ct-val').value) || 0;
+      const peso = custoTotal > 0 ? ((val / custoTotal) * 100).toFixed(0) : 0;
+      r.querySelector('.ct-peso').textContent = `${peso}%`;
+    });
 
-    document.getElementById('res-subtotal').textContent = fmt(subtotal);
+    // Cálculo de venda sugerida com base na margem pretendida (%)
+    const margemAlvo = parseFloat(document.getElementById('margem-alvo').value) || 0;
+    if (custoTotal > 0 && margemAlvo < 100) {
+      precoVendaSugerido = custoTotal / (1 - (margemAlvo / 100));
+    } else {
+      precoVendaSugerido = custoTotal;
+    }
+
+    const lucro = subtotal - custoTotal;
+    const margemReal = subtotal > 0 ? ((lucro / subtotal) * 100).toFixed(1) : 0;
+
     document.getElementById('res-custo').textContent = fmt(custoTotal);
+    document.getElementById('res-sugerido-txt').textContent = `Venda sugerida: ${fmt(precoVendaSugerido)}`;
+    document.getElementById('res-subtotal').textContent = fmt(subtotal);
+
     const lucroEl = document.getElementById('res-lucro');
     lucroEl.textContent = fmt(lucro);
     lucroEl.style.color = lucro >= 0 ? 'var(--success)' : 'var(--danger)';
-    document.getElementById('res-margem').textContent = `Margem Líquida: ${margem}%`;
+    document.getElementById('res-margem').textContent = `Margem real: ${margemReal}%`;
+  }
+
+  function aplicarPrecoSugerido() {
+    if (precoVendaSugerido <= 0) {
+      alert('Introduza primeiro os custos internos para calcular o valor de venda sugerido.');
+      return;
+    }
+    const rows = document.querySelectorAll('#itens-body tr');
+    if (rows.length === 0) {
+      addItem('Execução global dos trabalhos conforme descrição', 'vg', 1, Number(precoVendaSugerido.toFixed(2)));
+      return;
+    }
+    if (rows.length === 1) {
+      const qtd = parseFloat(rows[0].querySelector('.it-qtd').value) || 1;
+      rows[0].querySelector('.it-preco').value = (precoVendaSugerido / qtd).toFixed(2);
+      recalc();
+    } else {
+      // Distribui proporcionalmente ou coloca na primeira linha se ainda estiver a zero
+      const atualTotal = getItens().reduce((s, i) => s + i.total, 0);
+      if (atualTotal === 0) {
+        const qtd = parseFloat(rows[0].querySelector('.it-qtd').value) || 1;
+        rows[0].querySelector('.it-preco').value = (precoVendaSugerido / qtd).toFixed(2);
+      } else {
+        const fator = precoVendaSugerido / atualTotal;
+        rows.forEach(r => {
+          const p = parseFloat(r.querySelector('.it-preco').value) || 0;
+          r.querySelector('.it-preco').value = (p * fator).toFixed(2);
+        });
+      }
+      recalc();
+    }
   }
 
   async function saveOrcamento() {
     const id = document.getElementById('orc-id').value || 'ORC_' + Date.now();
     const itens = getItens();
+    const custos = getCustos();
     const subtotal = itens.reduce((s, i) => s + i.total, 0);
-    const custoMO = parseFloat(document.getElementById('custo-mo').value) || 0;
-    const custoMat = parseFloat(document.getElementById('custo-mat').value) || 0;
-    const custoDesl = parseFloat(document.getElementById('custo-desl').value) || 0;
+    const custoTotal = custos.reduce((s, c) => s + c.valor, 0);
 
     const reg = {
       id,
@@ -1305,18 +1471,19 @@
       nif: document.getElementById('orc-nif').value,
       moradaCliente: document.getElementById('orc-morada-cliente').value,
       obra: document.getElementById('orc-obra').value,
-      pais: document.getElementById('orc-pais').value,
+      pais: document.getElementById('orc-pais').value.trim() || 'Portugal',
       estado: document.getElementById('orc-estado').value,
       data: document.getElementById('orc-data').value,
       validade: document.getElementById('orc-validade').value,
       iva: document.getElementById('orc-iva').value,
       pagamento: document.getElementById('orc-pagamento').value,
       notas: document.getElementById('orc-notas').value,
+      margemAlvo: parseFloat(document.getElementById('margem-alvo').value) || 30,
       itens,
+      custos,
       subtotal,
-      custoMO, custoMat, custoDesl,
-      custoTotal: custoMO + custoMat + custoDesl,
-      lucro: subtotal - (custoMO + custoMat + custoDesl)
+      custoTotal,
+      lucro: subtotal - custoTotal
     };
 
     const idx = orcamentos.findIndex(o => o.id === id);
@@ -1587,6 +1754,7 @@
       localStorage.setItem('ic_maquinas', JSON.stringify(maquinas));
 
       updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      suggestOrcNum();
       renderLista();
       renderVeiculos();
       renderMaquinas();
@@ -1597,17 +1765,19 @@
 
   function resetForm() {
     document.getElementById('orc-id').value = '';
-    document.getElementById('orc-num').value = '';
     document.getElementById('orc-cliente').value = '';
     document.getElementById('orc-nif').value = '';
     document.getElementById('orc-morada-cliente').value = '';
     document.getElementById('orc-obra').value = '';
+    document.getElementById('orc-pais').value = 'Portugal';
+    document.getElementById('orc-iva').value = '23';
+    document.getElementById('orc-data').valueAsDate = new Date();
     document.getElementById('orc-notas').value = '';
-    document.getElementById('custo-mo').value = 0;
-    document.getElementById('custo-mat').value = 0;
-    document.getElementById('custo-desl').value = 0;
+    document.getElementById('margem-alvo').value = 30;
     document.getElementById('itens-body').innerHTML = '';
     addItem();
+    initDefaultCustos();
+    suggestOrcNum();
   }
 
   function editOrcamento(id) {
@@ -1619,38 +1789,48 @@
     document.getElementById('orc-nif').value = o.nif || '';
     document.getElementById('orc-morada-cliente').value = o.moradaCliente || '';
     document.getElementById('orc-obra').value = o.obra || '';
-    document.getElementById('orc-pais').value = o.pais;
+    document.getElementById('orc-pais').value = o.pais || 'Portugal';
     document.getElementById('orc-estado').value = o.estado;
     document.getElementById('orc-data').value = o.data;
     document.getElementById('orc-validade').value = o.validade || '30 dias';
     document.getElementById('orc-iva').value = o.iva;
     document.getElementById('orc-pagamento').value = o.pagamento || '';
     document.getElementById('orc-notas').value = o.notas || '';
-    document.getElementById('custo-mo').value = o.custoMO || 0;
-    document.getElementById('custo-mat').value = o.custoMat || 0;
-    document.getElementById('custo-desl').value = o.custoDesl || 0;
+    document.getElementById('margem-alvo').value = o.margemAlvo || 30;
 
     document.getElementById('itens-body').innerHTML = '';
     (o.itens || []).forEach(it => addItem(it.desc, it.un, it.qtd, it.preco));
+
+    document.getElementById('custos-body').innerHTML = '';
+    if (o.custos && o.custos.length > 0) {
+      o.custos.forEach(c => addCusto(c.tipo, c.desc, c.valor));
+    } else {
+      // Compatibilidade com registos antigos
+      if (o.custoMO) addCusto('Mão de Obra', 'Mão de obra', o.custoMO);
+      if (o.custoMat) addCusto('Material', 'Materiais', o.custoMat);
+      if (o.custoDesl) addCusto('Transporte / Gasóleo', 'Deslocações / Estadias', o.custoDesl);
+      if (!o.custoMO && !o.custoMat && !o.custoDesl) initDefaultCustos();
+    }
+
     recalc();
     switchTab('tab-novo', document.getElementById('nav-novo'));
   }
 
   function renderLista() {
-    const fPais = document.getElementById('filtro-pais').value;
+    const fPais = (document.getElementById('filtro-pais').value || '').trim().toLowerCase();
     const fEst = document.getElementById('filtro-estado').value;
     const tbody = document.getElementById('lista-body');
     tbody.innerHTML = '';
 
     orcamentos
-      .filter(o => (fPais === 'Todos' || o.pais === fPais) && (fEst === 'Todos' || o.estado === fEst))
+      .filter(o => (!fPais || (o.pais || '').toLowerCase().includes(fPais)) && (fEst === 'Todos' || o.estado === fEst))
       .forEach(o => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${o.num}</strong></td>
           <td>${o.data || '-'}</td>
           <td><strong>${o.cliente}</strong><br><span style="font-size:12px;color:var(--muted)">${o.obra || ''}</span></td>
-          <td>${o.pais}</td>
+          <td>${o.pais || 'Portugal'}</td>
           <td><strong>${fmt(o.subtotal)}</strong></td>
           <td style="color:${o.lucro >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600">${fmt(o.lucro)}</td>
           <td><span class="badge st-${o.estado}">${o.estado}</span></td>
@@ -1663,8 +1843,8 @@
   function generatePDF(detalhado) {
     const itens = getItens();
     const subtotal = itens.reduce((s, i) => s + i.total, 0);
-    const pais = document.getElementById('orc-pais').value;
-    const isFR = pais === 'França';
+    const pais = document.getElementById('orc-pais').value.trim() || 'Portugal';
+    const isFR = isPaisFranca(pais);
     const ivaType = document.getElementById('orc-iva').value;
     const ivaVal = ivaType === '23' ? subtotal * 0.23 : 0;
     const totalFinal = subtotal + ivaVal;
@@ -1815,18 +1995,19 @@
 
   function renderCharts() {
     let faturado = 0, receber = 0, lucroTotal = 0, adjudicados = 0;
-    const porPais = { Portugal: 0, França: 0, Alemanha: 0 };
+    const porPais = {};
     const porMesOrc = {};
     const porMesFat = {};
 
     orcamentos.forEach(o => {
       const mes = (o.data || '2026-01').slice(0, 7);
+      const pNome = (o.pais || 'Portugal').trim() || 'Portugal';
       porMesOrc[mes] = (porMesOrc[mes] || 0) + (o.subtotal || 0);
 
       if (['Adjudicado', 'Faturado', 'Pago'].includes(o.estado)) {
         adjudicados++;
         lucroTotal += (o.lucro || 0);
-        porPais[o.pais] = (porPais[o.pais] || 0) + (o.subtotal || 0);
+        porPais[pNome] = (porPais[pNome] || 0) + (o.subtotal || 0);
       }
       if (['Faturado', 'Pago'].includes(o.estado)) {
         faturado += (o.subtotal || 0);
@@ -1854,14 +2035,15 @@
       }
     });
 
+    const paisesLabels = Object.keys(porPais);
     if (chartPais) chartPais.destroy();
     chartPais = new Chart(document.getElementById('chartPais'), {
       type: 'doughnut',
       data: {
-        labels: ['Portugal', 'França', 'Alemanha'],
+        labels: paisesLabels.length ? paisesLabels : ['Sem obras adjudicadas'],
         datasets: [{
-          data: [porPais.Portugal, porPais.França, porPais.Alemanha],
-          backgroundColor: ['#041E42', '#E87200', '#3B82F6']
+          data: paisesLabels.length ? paisesLabels.map(p => porPais[p]) : [1],
+          backgroundColor: ['#041E42', '#E87200', '#3B82F6', '#16A34A', '#8B5CF6']
         }]
       }
     });
