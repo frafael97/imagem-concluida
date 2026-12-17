@@ -7,6 +7,7 @@
   <title>Imagem Concluída — Gestão de Orçamentos, Faturação & Frota</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -603,6 +604,19 @@
     </div>
   </button>
 
+  <!-- NOVO: PONTO / HORAS -->
+  <button class="nav-item" id="nav-ponto" onclick="switchTab('tab-ponto', this)">
+    <div class="nav-item-main">
+      <span class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" stroke="#93C5FD" fill="rgba(59,130,246,0.18)"/>
+          <polyline points="12 7 12 12 15.5 14" stroke="#E87200" stroke-width="2.3"/>
+        </svg>
+      </span>
+      <span class="nav-label">Ponto / Horas</span>
+    </div>
+  </button>
+
   <!-- BOTÃO PAI COM SUB-MENU -->
   <button class="nav-item" id="nav-frota-parent" onclick="toggleFrotaSubmenu()">
     <div class="nav-item-main">
@@ -883,6 +897,109 @@
           </tr>
         </thead>
         <tbody id="lista-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- NOVA ABA: PONTO / HORAS DE FUNCIONÁRIOS -->
+  <div id="tab-ponto" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <h2>Registo de Ponto & Horas</h2>
+      <button class="btn btn-outline" onclick="resetPontoForm()">Limpar</button>
+    </div>
+
+    <div class="equip-box">
+      <input type="hidden" id="pto-id">
+      <div class="grid-3">
+        <div>
+          <label>Funcionário</label>
+          <input type="text" id="pto-func" list="lista-funcionarios" placeholder="Nome do funcionário">
+          <datalist id="lista-funcionarios">
+            <option value="Daniel">
+            <option value="Suleimane">
+            <option value="Carlos Ferreira">
+            <option value="Rafael Ferreira">
+          </datalist>
+        </div>
+        <div>
+          <label>Data</label>
+          <input type="date" id="pto-data">
+        </div>
+        <div>
+          <label>Obra / Local</label>
+          <input type="text" id="pto-obra" placeholder="Ex: Obra Chartres / Armazém">
+        </div>
+        <div>
+          <label>Horas Normais</label>
+          <input type="number" id="pto-normais" value="8" step="0.5" min="0" max="24">
+        </div>
+        <div>
+          <label>Horas Extra</label>
+          <input type="number" id="pto-extra" value="0" step="0.5" min="0" max="24">
+        </div>
+        <div>
+          <label>Notas (Opcional)</label>
+          <input type="text" id="pto-notas" placeholder="Ex: Falta, chuva, viagem...">
+        </div>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="savePonto()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15 14"/>
+          </svg>
+          Registar Horas
+        </button>
+      </div>
+    </div>
+
+    <!-- RESUMO RÁPIDO DO PERÍODO -->
+    <div class="kpi-grid" style="margin-bottom:16px;">
+      <div class="kpi-card">
+        <div class="kpi-label">Horas Normais (Filtro)</div>
+        <div class="kpi-value" id="pto-kpi-normais">0h</div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-label">Horas Extra (Filtro)</div>
+        <div class="kpi-value" id="pto-kpi-extra" style="color:var(--orange)">0h</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Horas (Filtro)</div>
+        <div class="kpi-value" id="pto-kpi-total" style="color:var(--success)">0h</div>
+      </div>
+    </div>
+
+    <!-- FILTROS E EXPORTAÇÃO EXCEL -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="month" id="filtro-pto-mes" onchange="renderPontos()" style="width:165px;">
+        <input type="text" id="filtro-pto-func" oninput="renderPontos()" placeholder="Filtrar funcionário..." style="width:190px;">
+      </div>
+      <button class="btn btn-navy" onclick="exportPontosExcel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Exportar Excel (.xlsx)
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Funcionário</th>
+            <th>Obra / Local</th>
+            <th>H. Normais</th>
+            <th>H. Extra</th>
+            <th>Total</th>
+            <th>Notas</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="pontos-body"></tbody>
       </table>
     </div>
   </div>
@@ -1191,6 +1308,7 @@
   let orcamentos = JSON.parse(localStorage.getItem('ic_orcamentos') || '[]');
   let veiculos = JSON.parse(localStorage.getItem('ic_veiculos') || '[]');
   let maquinas = JSON.parse(localStorage.getItem('ic_maquinas') || '[]');
+  let pontos = JSON.parse(localStorage.getItem('ic_pontos') || '[]');
   let chartMensal = null;
   let chartPais = null;
   let precoVendaSugerido = 0;
@@ -1204,7 +1322,7 @@
   }
 
   function totalRegistos() {
-    return orcamentos.length + veiculos.length + maquinas.length;
+    return orcamentos.length + veiculos.length + maquinas.length + pontos.length;
   }
 
   function initSupabase() {
@@ -1220,7 +1338,11 @@
     if (sessionStorage.getItem('ic_unlocked') === '1') {
       document.getElementById('pin-overlay').classList.add('hidden');
     }
-    document.getElementById('orc-data').valueAsDate = new Date();
+    const hoje = new Date();
+    document.getElementById('orc-data').valueAsDate = hoje;
+    document.getElementById('pto-data').valueAsDate = hoje;
+    document.getElementById('filtro-pto-mes').value = hoje.toISOString().slice(0, 7);
+
     suggestOrcNum();
     addItem();
     initDefaultCustos();
@@ -1233,6 +1355,7 @@
     renderLista();
     renderVeiculos();
     renderMaquinas();
+    renderPontos();
   };
 
   function fmt(val) {
@@ -1268,6 +1391,7 @@
     }
 
     if (id === 'tab-lista') renderLista();
+    if (id === 'tab-ponto') renderPontos();
     if (id === 'tab-veiculos') { suggestVeiCode(); renderVeiculos(); }
     if (id === 'tab-maquinas') { suggestMaqCode(); renderMaquinas(); }
     if (id === 'tab-analise') renderCharts();
@@ -1277,7 +1401,7 @@
   // NUMERAÇÃO AUTOMÁTICA POR ANO (Ex: ORC-2026-001, ORC-2027-001)
   // =========================================================================
   function suggestOrcNum() {
-    if (document.getElementById('orc-id').value) return; // Não altera se estiver a editar existente
+    if (document.getElementById('orc-id').value) return;
     const dataVal = document.getElementById('orc-data').value;
     const ano = dataVal ? dataVal.slice(0, 4) : String(new Date().getFullYear());
     const prefix = `ORC-${ano}-`;
@@ -1405,7 +1529,6 @@
       r.querySelector('.ct-peso').textContent = `${peso}%`;
     });
 
-    // Cálculo de venda sugerida com base na margem pretendida (%)
     const margemAlvo = parseFloat(document.getElementById('margem-alvo').value) || 0;
     if (custoTotal > 0 && margemAlvo < 100) {
       precoVendaSugerido = custoTotal / (1 - (margemAlvo / 100));
@@ -1441,7 +1564,6 @@
       rows[0].querySelector('.it-preco').value = (precoVendaSugerido / qtd).toFixed(2);
       recalc();
     } else {
-      // Distribui proporcionalmente ou coloca na primeira linha se ainda estiver a zero
       const atualTotal = getItens().reduce((s, i) => s + i.total, 0);
       if (atualTotal === 0) {
         const qtd = parseFloat(rows[0].querySelector('.it-qtd').value) || 1;
@@ -1502,6 +1624,167 @@
         updateSyncStatus('Erro ao gravar: ' + error.message, '#FEE2E2', '#991B1B');
         alert('Erro do Supabase: ' + error.message);
       }
+    }
+  }
+
+  // =========================================================================
+  // PONTO / HORAS DE FUNCIONÁRIOS
+  // =========================================================================
+  function getFilteredPontos() {
+    const fMes = document.getElementById('filtro-pto-mes').value;
+    const fFunc = (document.getElementById('filtro-pto-func').value || '').trim().toLowerCase();
+    return pontos
+      .filter(p => (!fMes || (p.data || '').startsWith(fMes)) && (!fFunc || (p.func || '').toLowerCase().includes(fFunc)))
+      .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+  }
+
+  function updateFuncionariosDatalist() {
+    const dl = document.getElementById('lista-funcionarios');
+    const base = new Set(['Daniel', 'Suleimane', 'Carlos Ferreira', 'Rafael Ferreira']);
+    pontos.forEach(p => { if (p.func) base.add(p.func); });
+    dl.innerHTML = Array.from(base).map(n => `<option value="${n}">`).join('');
+  }
+
+  async function savePonto() {
+    const func = (document.getElementById('pto-func').value || '').trim();
+    if (!func) {
+      alert('Introduza o nome do funcionário.');
+      return;
+    }
+    const id = document.getElementById('pto-id').value || 'PTO_' + Date.now();
+    const normais = parseFloat(document.getElementById('pto-normais').value) || 0;
+    const extra = parseFloat(document.getElementById('pto-extra').value) || 0;
+    const reg = {
+      id,
+      func,
+      data: document.getElementById('pto-data').value || new Date().toISOString().slice(0, 10),
+      obra: (document.getElementById('pto-obra').value || '').trim(),
+      normais,
+      extra,
+      total: normais + extra,
+      notas: (document.getElementById('pto-notas').value || '').trim()
+    };
+
+    const idx = pontos.findIndex(p => p.id === id);
+    if (idx >= 0) pontos[idx] = reg;
+    else pontos.unshift(reg);
+
+    localStorage.setItem('ic_pontos', JSON.stringify(pontos));
+    updateFuncionariosDatalist();
+    resetPontoForm(true);
+    renderPontos();
+
+    if (sb) {
+      updateSyncStatus('A guardar horas...', '#FEF3C7', '#92400E');
+      const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
+      if (!error) updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      else updateSyncStatus('Erro: ' + error.message, '#FEE2E2', '#991B1B');
+    }
+  }
+
+  function editPonto(id) {
+    const p = pontos.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('pto-id').value = p.id;
+    document.getElementById('pto-func').value = p.func || '';
+    document.getElementById('pto-data').value = p.data || '';
+    document.getElementById('pto-obra').value = p.obra || '';
+    document.getElementById('pto-normais').value = p.normais ?? 8;
+    document.getElementById('pto-extra').value = p.extra ?? 0;
+    document.getElementById('pto-notas').value = p.notas || '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function deletePonto(id) {
+    if (!confirm('Remover este registo de horas?')) return;
+    pontos = pontos.filter(p => p.id !== id);
+    localStorage.setItem('ic_pontos', JSON.stringify(pontos));
+    renderPontos();
+    if (sb) {
+      await sb.from('orcamentos').delete().eq('id', id);
+      updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+    }
+  }
+
+  function resetPontoForm(keepDataObra = false) {
+    document.getElementById('pto-id').value = '';
+    document.getElementById('pto-func').value = '';
+    if (!keepDataObra) {
+      document.getElementById('pto-data').valueAsDate = new Date();
+      document.getElementById('pto-obra').value = '';
+    }
+    document.getElementById('pto-normais').value = 8;
+    document.getElementById('pto-extra').value = 0;
+    document.getElementById('pto-notas').value = '';
+  }
+
+  function renderPontos() {
+    updateFuncionariosDatalist();
+    const filtrados = getFilteredPontos();
+    const tbody = document.getElementById('pontos-body');
+    tbody.innerHTML = '';
+
+    let somaN = 0, somaE = 0;
+    filtrados.forEach(p => {
+      const n = Number(p.normais || 0);
+      const e = Number(p.extra || 0);
+      const t = n + e;
+      somaN += n;
+      somaE += e;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${p.data || '-'}</strong></td>
+        <td><strong>${p.func}</strong></td>
+        <td>${p.obra || '-'}</td>
+        <td>${n}h</td>
+        <td style="color:${e > 0 ? 'var(--orange)' : 'inherit'}; font-weight:${e > 0 ? '700' : '400'}">${e}h</td>
+        <td><strong>${t}h</strong></td>
+        <td style="font-size:12px; color:var(--muted)">${p.notas || '-'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-navy" style="padding:5px 9px;" onclick="editPonto('${p.id}')">Editar</button>
+          <button class="btn btn-danger" onclick="deletePonto('${p.id}')">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('pto-kpi-normais').textContent = `${somaN}h`;
+    document.getElementById('pto-kpi-extra').textContent = `${somaE}h`;
+    document.getElementById('pto-kpi-total').textContent = `${somaN + somaE}h`;
+  }
+
+  function exportPontosExcel() {
+    const filtrados = getFilteredPontos();
+    if (!filtrados.length) {
+      alert('Não existem registos para exportar com os filtros atuais.');
+      return;
+    }
+    const linhas = filtrados.map(p => ({
+      'Data': p.data || '',
+      'Funcionário': p.func || '',
+      'Obra / Local': p.obra || '',
+      'Horas Normais': Number(p.normais || 0),
+      'Horas Extra': Number(p.extra || 0),
+      'Total Horas': Number(p.normais || 0) + Number(p.extra || 0),
+      'Notas': p.notas || ''
+    }));
+
+    const mesLabel = document.getElementById('filtro-pto-mes').value || 'Todos';
+    if (typeof XLSX !== 'undefined') {
+      const ws = XLSX.utils.json_to_sheet(linhas);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Horas');
+      XLSX.writeFile(wb, `ImagemConcluida_Horas_${mesLabel}.xlsx`);
+    } else {
+      // Alternativa CSV caso esteja sem internet para carregar a biblioteca SheetJS
+      const headers = Object.keys(linhas[0]);
+      const csv = [headers.join(';'), ...linhas.map(l => headers.map(h => `"${String(l[h]).replace(/"/g, '""')}"`).join(';'))].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ImagemConcluida_Horas_${mesLabel}.csv`;
+      a.click();
     }
   }
 
@@ -1745,19 +2028,22 @@
       return;
     }
     if (data) {
-      orcamentos = data.filter(r => !r.id.startsWith('VEI_') && !r.id.startsWith('MAQ_')).map(r => r.dados);
+      orcamentos = data.filter(r => !r.id.startsWith('VEI_') && !r.id.startsWith('MAQ_') && !r.id.startsWith('PTO_')).map(r => r.dados);
       veiculos = data.filter(r => r.id.startsWith('VEI_')).map(r => r.dados);
       maquinas = data.filter(r => r.id.startsWith('MAQ_')).map(r => r.dados);
+      pontos = data.filter(r => r.id.startsWith('PTO_')).map(r => r.dados);
 
       localStorage.setItem('ic_orcamentos', JSON.stringify(orcamentos));
       localStorage.setItem('ic_veiculos', JSON.stringify(veiculos));
       localStorage.setItem('ic_maquinas', JSON.stringify(maquinas));
+      localStorage.setItem('ic_pontos', JSON.stringify(pontos));
 
       updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
       suggestOrcNum();
       renderLista();
       renderVeiculos();
       renderMaquinas();
+      renderPontos();
       suggestVeiCode();
       suggestMaqCode();
     }
@@ -1805,7 +2091,6 @@
     if (o.custos && o.custos.length > 0) {
       o.custos.forEach(c => addCusto(c.tipo, c.desc, c.valor));
     } else {
-      // Compatibilidade com registos antigos
       if (o.custoMO) addCusto('Mão de Obra', 'Mão de obra', o.custoMO);
       if (o.custoMat) addCusto('Material', 'Materiais', o.custoMat);
       if (o.custoDesl) addCusto('Transporte / Gasóleo', 'Deslocações / Estadias', o.custoDesl);
@@ -2050,7 +2335,7 @@
   }
 
   function exportBackup() {
-    const backupCompleto = { orcamentos, veiculos, maquinas };
+    const backupCompleto = { orcamentos, veiculos, maquinas, pontos };
     const blob = new Blob([JSON.stringify(backupCompleto, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
