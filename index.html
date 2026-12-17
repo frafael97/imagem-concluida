@@ -687,7 +687,7 @@
         <input type="text" id="orc-obra" placeholder="Ex: Reformulação de Telhado">
       </div>
       <div>
-        <label>País (Texto Livre)</label>
+        <label>País</label>
         <input type="text" id="orc-pais" list="paises-sugestoes" value="Portugal" oninput="onPaisChange()" placeholder="Ex: Portugal, França, Alemanha...">
         <datalist id="paises-sugestoes">
           <option value="Portugal">
@@ -717,7 +717,7 @@
         <input type="text" id="orc-validade" value="30 dias">
       </div>
       <div>
-        <label>Regime de IVA (PDF Cliente)</label>
+        <label>Regime de IVA</label>
         <select id="orc-iva" onchange="recalc()">
           <option value="23">IVA Normal (23%)</option>
           <option value="0-auto">Autoliquidação (IVA devido pelo adquirente)</option>
@@ -728,21 +728,21 @@
 
     <div class="grid-2" style="margin-top:12px;">
       <div>
-        <label>Condições de Pagamento (Aparece no PDF)</label>
+        <label>Condições de Pagamento</label>
         <input type="text" id="orc-pagamento" value="40% na adjudicação, 40% no decorrer dos trabalhos, 20% na conclusão.">
       </div>
       <div>
-        <label>Notas Técnicas / Exclusões (Opcional — Aparece antes da tabela no PDF)</label>
+        <label>Notas Técnicas / Exclusões </label>
         <input type="text" id="orc-notas" placeholder="Ex: Fornecimento e montagem incluídos. Trabalhos elétricos não incluídos.">
       </div>
     </div>
 
-    <h3>1. Proposta ao Cliente — Trabalhos / Serviços (Visível no PDF)</h3>
+    <h3>1. Proposta ao Cliente — Trabalhos / Serviços </h3>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th style="width:45%">Descrição do Trabalho / Serviço (suporta várias linhas)</th>
+            <th style="width:45%">Descrição do Trabalho / Serviço </th>
             <th style="width:12%">Unidade</th>
             <th style="width:12%">Qtd.</th>
             <th style="width:15%">Preço Venda Unit. (€)</th>
@@ -762,7 +762,7 @@
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
-        2. Controlo Interno de Custos & Simulador de Margem (Invisível no PDF)
+        2. Controlo Interno de Custos & Simulador de Margem
       </h3>
 
       <div class="table-wrap" style="margin-top:6px;">
@@ -779,7 +779,7 @@
           <tbody id="custos-body"></tbody>
         </table>
       </div>
-      <button class="btn btn-outline" style="margin-top:8px; border-color:#EA580C; color:#9A3412;" onclick="addCusto()">+ Adicionar Custo (Material / Máquina / Mão de Obra)</button>
+      <button class="btn btn-outline" style="margin-top:8px; border-color:#EA580C; color:#9A3412;" onclick="addCusto()">+ Adicionar Custo </button>
 
       <!-- PAINEL DE RESUMO E SIMULAÇÃO DE MARGEM -->
       <div class="margin-bar">
