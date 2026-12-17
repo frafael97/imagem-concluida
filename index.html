@@ -348,6 +348,12 @@
     }
     .sidebar-backdrop.open { display: block; }
 
+    /* MODO RESTRITO (SÓ PONTO) */
+    body.role-ponto .admin-only { display: none !important; }
+    body.role-ponto .sidebar { display: none !important; }
+    body.role-ponto .menu-toggle { display: none !important; }
+    body.role-ponto main { margin-left: 0 !important; }
+
     /* CONTEÚDO PRINCIPAL */
     main {
       margin-top: var(--header-h);
@@ -367,27 +373,6 @@
     }
     .panel.active { display: block; }
 
-    @media (max-width: 768px) {
-      .menu-toggle { display: flex; }
-      .brand-sub { display: none; }
-      .btn-text { display: none; }
-      .sidebar {
-        width: var(--sidebar-expanded);
-        transform: translateX(-100%);
-      }
-      .sidebar.mobile-open {
-        transform: translateX(0);
-      }
-      .sidebar.mobile-open .nav-label,
-      .sidebar.mobile-open .nav-chevron {
-        opacity: 1;
-      }
-      main {
-        margin-left: 0;
-        padding: 16px;
-      }
-    }
-
     h2 { color: var(--navy); margin-top: 0; font-size: 18px; border-left: 4px solid var(--orange); padding-left: 10px; }
     h3 { color: var(--navy); font-size: 15px; margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
 
@@ -395,14 +380,14 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      width: 100%; padding: 10px 11px; border: 1px solid var(--border);
       border-radius: 6px; font-size: 14px; background: #FFFFFF !important; color: #1E293B !important;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange); }
 
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { background: var(--navy); color: #FFF; text-align: left; padding: 10px; font-weight: 600; }
+    th { background: var(--navy); color: #FFF; text-align: left; padding: 10px; font-weight: 600; white-space: nowrap; }
     td { padding: 8px; border-bottom: 1px solid var(--border); background: #FFFFFF; vertical-align: top; }
     td input, td textarea, td select { padding: 6px 8px; font-size: 13px; }
 
@@ -427,6 +412,50 @@
       border-radius: 8px; padding: 16px; margin-bottom: 18px;
     }
 
+    /* GESTÃO DE EQUIPA */
+    .equipa-box {
+      display: none;
+      background: #FFF7ED;
+      border: 1px dashed var(--orange);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .equipa-box.open { display: block; }
+    .equipa-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .equipa-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 10px 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .equipa-chip button {
+      background: #FEE2E2;
+      color: var(--danger);
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .btn {
       padding: 9px 14px; border: none; border-radius: 6px; font-weight: 600;
       cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 7px;
@@ -441,7 +470,7 @@
     .btn-outline:hover { background: #F8FAFC; }
     .btn-danger { background: #FEE2E2; color: var(--danger); padding: 6px 10px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .kpi-card {
       background: #FFFFFF !important; border: 1px solid var(--border); border-radius: 10px;
       padding: 14px; border-top: 4px solid var(--navy); display: flex; flex-direction: column; justify-content: space-between;
@@ -463,6 +492,67 @@
     .date-ok { color: var(--success); font-weight: 600; }
     .date-warn { color: #D97706; font-weight: 700; background: #FEF3C7; padding: 2px 6px; border-radius: 4px; }
     .date-exp { color: var(--danger); font-weight: 700; background: #FEE2E2; padding: 2px 6px; border-radius: 4px; }
+
+    .pto-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* AJUSTES ESPECÍFICOS PARA TELEMÓVEL */
+    @media (max-width: 768px) {
+      header { padding: 0 12px; }
+      .brand-title { font-size: 15px; }
+      .brand-logo { height: 36px; }
+      .menu-toggle { display: flex; }
+      .brand-sub { display: none; }
+      .btn-text { display: none; }
+      .sync-badge { font-size: 10px; padding: 4px 8px; }
+      .header-actions .btn { padding: 7px 9px; }
+      .sidebar {
+        width: var(--sidebar-expanded);
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .sidebar.mobile-open .nav-label,
+      .sidebar.mobile-open .nav-chevron {
+        opacity: 1;
+      }
+      main {
+        margin-left: 0;
+        padding: 12px;
+      }
+      .panel {
+        padding: 16px 14px;
+      }
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .kpi-card { padding: 10px 8px; }
+      .kpi-label { font-size: 9px; }
+      .kpi-value { font-size: 16px; }
+      .pto-filters {
+        width: 100%;
+      }
+      .pto-filters input, .pto-filters select {
+        width: 100% !important;
+      }
+      .pto-toolbar {
+        flex-direction: column;
+        align-items: stretch !important;
+      }
+      .pto-toolbar .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
 
     /* ESTILOS DE IMPRESSÃO LIMPA */
     #print-area { display: none; }
@@ -536,12 +626,12 @@
       <img src="Logotipo.png" alt="Imagem Concluída" class="brand-logo">
       <div>
         <div class="brand-title"><span>IMAGEM</span> <span>CONCLUÍDA</span></div>
-        <div class="brand-sub">ORÇAMENTOS | FATURAÇÃO | FROTA</div>
+        <div class="brand-sub" id="brand-sub-text">ORÇAMENTOS | FATURAÇÃO | FROTA</div>
       </div>
     </div>
   </div>
   <div class="header-actions">
-    <span id="sync-status" class="sync-badge">A ligar à nuvem...</span>
+    <span id="sync-status" class="sync-badge">A ligar...</span>
     <button class="btn btn-outline" onclick="loadFromCloud()" title="Sincronizar">
       <svg viewBox="0 0 24 24" fill="none" stroke="#041E42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -551,7 +641,7 @@
       </svg>
       <span class="btn-text">Sincronizar</span>
     </button>
-    <button class="btn btn-outline" onclick="exportBackup()" title="Descarregar Backup">
+    <button class="btn btn-outline admin-only" onclick="exportBackup()" title="Descarregar Backup">
       <svg viewBox="0 0 24 24" fill="none" stroke="#041E42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
         <polyline points="7 10 12 15 17 10" stroke="#E87200"/>
@@ -573,7 +663,7 @@
 
 <!-- BARRA LATERAL COM SUB-MENU EXPANSÍVEL -->
 <aside id="sidebar" class="sidebar">
-  <button class="nav-item active" id="nav-novo" onclick="switchTab('tab-novo', this)">
+  <button class="nav-item active admin-only" id="nav-novo" onclick="switchTab('tab-novo', this)">
     <div class="nav-item-main">
       <span class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -587,7 +677,7 @@
     </div>
   </button>
 
-  <button class="nav-item" id="nav-lista" onclick="switchTab('tab-lista', this)">
+  <button class="nav-item admin-only" id="nav-lista" onclick="switchTab('tab-lista', this)">
     <div class="nav-item-main">
       <span class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -604,7 +694,7 @@
     </div>
   </button>
 
-  <!-- NOVO: PONTO / HORAS -->
+  <!-- PONTO / HORAS -->
   <button class="nav-item" id="nav-ponto" onclick="switchTab('tab-ponto', this)">
     <div class="nav-item-main">
       <span class="nav-icon-wrap">
@@ -618,7 +708,7 @@
   </button>
 
   <!-- BOTÃO PAI COM SUB-MENU -->
-  <button class="nav-item" id="nav-frota-parent" onclick="toggleFrotaSubmenu()">
+  <button class="nav-item admin-only" id="nav-frota-parent" onclick="toggleFrotaSubmenu()">
     <div class="nav-item-main">
       <span class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -634,7 +724,7 @@
   </button>
 
   <!-- SUB-MENUS EXPANSÍVEIS -->
-  <div id="submenu-frota" class="submenu">
+  <div id="submenu-frota" class="submenu admin-only">
     <button class="sub-item" id="sub-veiculos" onclick="switchTab('tab-veiculos', this, true)">
       <span class="sub-dot">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E87200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -655,7 +745,7 @@
     </button>
   </div>
 
-  <button class="nav-item" id="nav-analise" onclick="switchTab('tab-analise', this)">
+  <button class="nav-item admin-only" id="nav-analise" onclick="switchTab('tab-analise', this)">
     <div class="nav-item-main">
       <span class="nav-icon-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -672,7 +762,7 @@
 
 <main>
   <!-- ABA 1: NOVO ORÇAMENTO -->
-  <div id="tab-novo" class="panel active">
+  <div id="tab-novo" class="panel active admin-only">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <h2>Dados da Proposta / Obra</h2>
       <button class="btn btn-outline" onclick="resetForm()">+ Novo Orçamento</button>
@@ -867,7 +957,7 @@
   </div>
 
   <!-- ABA 2: LISTA DE ORÇAMENTOS -->
-  <div id="tab-lista" class="panel">
+  <div id="tab-lista" class="panel admin-only">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <h2>Histórico de Orçamentos & Obras</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -901,11 +991,32 @@
     </div>
   </div>
 
-  <!-- NOVA ABA: PONTO / HORAS DE FUNCIONÁRIOS -->
+  <!-- ABA: PONTO / HORAS DE FUNCIONÁRIOS -->
   <div id="tab-ponto" class="panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <h2>Registo de Ponto & Horas</h2>
-      <button class="btn btn-outline" onclick="resetPontoForm()">Limpar</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-navy" onclick="toggleEquipaBox()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          Gerir Equipa
+        </button>
+        <button class="btn btn-outline" onclick="resetPontoForm()">Limpar</button>
+      </div>
+    </div>
+
+    <!-- CAIXA DE GESTÃO DA EQUIPA (SINCRONIZADA NA NUVEM) -->
+    <div id="equipa-box" class="equipa-box">
+      <div style="font-size:13px; font-weight:700; color:#9A3412; margin-bottom:8px;">Adicionar ou Remover Funcionários da Lista</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="novo-func-nome" placeholder="Nome do novo funcionário..." style="flex:1; min-width:180px;">
+        <button class="btn btn-primary" onclick="addFuncionario()">+ Adicionar</button>
+      </div>
+      <div id="equipa-chips" class="equipa-chips"></div>
     </div>
 
     <div class="equip-box">
@@ -913,13 +1024,7 @@
       <div class="grid-3">
         <div>
           <label>Funcionário</label>
-          <input type="text" id="pto-func" list="lista-funcionarios" placeholder="Nome do funcionário">
-          <datalist id="lista-funcionarios">
-            <option value="Daniel">
-            <option value="Suleimane">
-            <option value="Carlos Ferreira">
-            <option value="Rafael Ferreira">
-          </datalist>
+          <select id="pto-func"></select>
         </div>
         <div>
           <label>Data</label>
@@ -942,11 +1047,11 @@
           <input type="text" id="pto-notas" placeholder="Ex: Falta, chuva, viagem...">
         </div>
       </div>
-      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="savePonto()">
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="savePonto()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"/>
-            <polyline points="12 7 12 12 15 14"/>
+            <polyline points="12 7 12 12 15.5 14"/>
           </svg>
           Registar Horas
         </button>
@@ -956,24 +1061,24 @@
     <!-- RESUMO RÁPIDO DO PERÍODO -->
     <div class="kpi-grid" style="margin-bottom:16px;">
       <div class="kpi-card">
-        <div class="kpi-label">Horas Normais (Filtro)</div>
+        <div class="kpi-label">Normais</div>
         <div class="kpi-value" id="pto-kpi-normais">0h</div>
       </div>
       <div class="kpi-card accent">
-        <div class="kpi-label">Horas Extra (Filtro)</div>
+        <div class="kpi-label">Extra</div>
         <div class="kpi-value" id="pto-kpi-extra" style="color:var(--orange)">0h</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Total Horas (Filtro)</div>
+        <div class="kpi-label">Total</div>
         <div class="kpi-value" id="pto-kpi-total" style="color:var(--success)">0h</div>
       </div>
     </div>
 
     <!-- FILTROS E EXPORTAÇÃO EXCEL -->
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+    <div class="pto-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <div class="pto-filters">
         <input type="month" id="filtro-pto-mes" onchange="renderPontos()" style="width:165px;">
-        <input type="text" id="filtro-pto-func" oninput="renderPontos()" placeholder="Filtrar funcionário..." style="width:190px;">
+        <select id="filtro-pto-func" onchange="renderPontos()" style="width:190px;"></select>
       </div>
       <button class="btn btn-navy" onclick="exportPontosExcel()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1005,7 +1110,7 @@
   </div>
 
   <!-- ABA 3A: VEÍCULOS (FROTA) -->
-  <div id="tab-veiculos" class="panel">
+  <div id="tab-veiculos" class="panel admin-only">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <h2>Gestão de Veículos (Frota, IPO & Seguros)</h2>
       <button class="btn btn-outline" onclick="resetVeiculoForm()">Limpar / Novo Veículo</button>
@@ -1087,7 +1192,7 @@
   </div>
 
   <!-- ABA 3B: MAQUINARIA & FERRAMENTAS -->
-  <div id="tab-maquinas" class="panel">
+  <div id="tab-maquinas" class="panel admin-only">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
       <h2>Stock de Maquinaria, Ferramentas & Cofragem</h2>
       <button class="btn btn-outline" onclick="resetMaquinaForm()">Limpar / Novo Equipamento</button>
@@ -1186,7 +1291,7 @@
   </div>
 
   <!-- ABA 4: ANÁLISE E GRÁFICOS -->
-  <div id="tab-analise" class="panel">
+  <div id="tab-analise" class="panel admin-only">
     <h2>Análise de Faturação e Rentabilidade</h2>
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -1224,10 +1329,33 @@
 
 <script>
   // =========================================================================
-  // PIN DE ACESSO (Altere aqui os 4 dígitos quando desejar)
+  // UTILIZADORES E PINs (Adicione ou altere acessos aqui)
+  // role: 'admin' = acesso total | role: 'ponto' = apenas Ponto / Horas
   // =========================================================================
-  const PIN_ACESSO = "1997";
+  const UTILIZADORES = [
+    { nome: "Rafael Ferreira", pin: "1997", role: "admin" },
+    { nome: "Carlos Ferreira", pin: "1974", role: "ponto" }
+  ];
+
   let pinBuffer = "";
+
+  function applyRole(role) {
+    document.body.classList.remove('role-admin', 'role-ponto');
+    if (role === 'ponto') {
+      document.body.classList.add('role-ponto');
+      document.getElementById('brand-sub-text').textContent = 'REGISTO DE PONTO & HORAS';
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-ponto').classList.add('active');
+      renderPontos();
+    } else {
+      document.body.classList.add('role-admin');
+      document.getElementById('brand-sub-text').textContent = 'ORÇAMENTOS | FATURAÇÃO | FROTA';
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item, .sub-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-novo').classList.add('active');
+      document.getElementById('nav-novo').classList.add('active');
+    }
+  }
 
   function updatePinDots(isError = false) {
     const dots = document.querySelectorAll('#pin-dots .pin-dot');
@@ -1245,8 +1373,11 @@
     updatePinDots();
 
     if (pinBuffer.length === 4) {
-      if (pinBuffer === PIN_ACESSO) {
+      const user = UTILIZADORES.find(u => u.pin === pinBuffer);
+      if (user) {
         sessionStorage.setItem('ic_unlocked', '1');
+        sessionStorage.setItem('ic_role', user.role);
+        applyRole(user.role);
         document.getElementById('pin-overlay').classList.add('hidden');
         pinBuffer = "";
         updatePinDots();
@@ -1279,6 +1410,7 @@
 
   function lockApp() {
     sessionStorage.removeItem('ic_unlocked');
+    sessionStorage.removeItem('ic_role');
     pinBuffer = "";
     updatePinDots();
     document.getElementById('pin-msg').textContent = '';
@@ -1309,6 +1441,7 @@
   let veiculos = JSON.parse(localStorage.getItem('ic_veiculos') || '[]');
   let maquinas = JSON.parse(localStorage.getItem('ic_maquinas') || '[]');
   let pontos = JSON.parse(localStorage.getItem('ic_pontos') || '[]');
+  let equipa = JSON.parse(localStorage.getItem('ic_equipa') || '["Daniel","Suleimane","Carlos Ferreira","Rafael Ferreira"]');
   let chartMensal = null;
   let chartPais = null;
   let precoVendaSugerido = 0;
@@ -1327,7 +1460,7 @@
 
   function initSupabase() {
     if (typeof window.supabase === 'undefined') {
-      updateSyncStatus('Erro: Sem internet', '#FEE2E2', '#991B1B');
+      updateSyncStatus('Sem internet', '#FEE2E2', '#991B1B');
       return false;
     }
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1335,9 +1468,6 @@
   }
 
   window.onload = async () => {
-    if (sessionStorage.getItem('ic_unlocked') === '1') {
-      document.getElementById('pin-overlay').classList.add('hidden');
-    }
     const hoje = new Date();
     document.getElementById('orc-data').valueAsDate = hoje;
     document.getElementById('pto-data').valueAsDate = hoje;
@@ -1348,6 +1478,12 @@
     initDefaultCustos();
     suggestVeiCode();
     suggestMaqCode();
+    renderEquipaSelects();
+
+    if (sessionStorage.getItem('ic_unlocked') === '1') {
+      applyRole(sessionStorage.getItem('ic_role') || 'admin');
+      document.getElementById('pin-overlay').classList.add('hidden');
+    }
 
     if (initSupabase()) {
       await loadFromCloud();
@@ -1616,15 +1752,84 @@
     document.getElementById('orc-id').value = id;
 
     if (sb) {
-      updateSyncStatus('A guardar na nuvem...', '#FEF3C7', '#92400E');
+      updateSyncStatus('A guardar...', '#FEF3C7', '#92400E');
       const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
       if (!error) {
-        updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+        updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
       } else {
-        updateSyncStatus('Erro ao gravar: ' + error.message, '#FEE2E2', '#991B1B');
+        updateSyncStatus('Erro ao gravar', '#FEE2E2', '#991B1B');
         alert('Erro do Supabase: ' + error.message);
       }
     }
+  }
+
+  // =========================================================================
+  // GESTÃO DA EQUIPA (SINCRONIZADA NA NUVEM COM ID CFG_EQUIPA)
+  // =========================================================================
+  function toggleEquipaBox() {
+    document.getElementById('equipa-box').classList.toggle('open');
+    renderEquipaChips();
+  }
+
+  function renderEquipaSelects() {
+    const selFunc = document.getElementById('pto-func');
+    const filtroFunc = document.getElementById('filtro-pto-func');
+    const valAtual = selFunc.value;
+    const filtroAtual = filtroFunc.value;
+
+    selFunc.innerHTML = equipa.length
+      ? equipa.map(n => `<option value="${n}">${n}</option>`).join('')
+      : '<option value="">Adicione funcionários em "Gerir Equipa"</option>';
+    if (valAtual && equipa.includes(valAtual)) selFunc.value = valAtual;
+
+    filtroFunc.innerHTML = '<option value="">Todos os funcionários</option>' +
+      equipa.map(n => `<option value="${n}">${n}</option>`).join('');
+    if (filtroAtual && equipa.includes(filtroAtual)) filtroFunc.value = filtroAtual;
+
+    renderEquipaChips();
+  }
+
+  function renderEquipaChips() {
+    const box = document.getElementById('equipa-chips');
+    if (!box) return;
+    box.innerHTML = equipa.map((nome, idx) => `
+      <span class="equipa-chip">
+        ${nome}
+        <button type="button" onclick="removeFuncionario(${idx})" title="Remover">✕</button>
+      </span>
+    `).join('');
+  }
+
+  async function saveEquipaCloud() {
+    localStorage.setItem('ic_equipa', JSON.stringify(equipa));
+    renderEquipaSelects();
+    if (sb) {
+      updateSyncStatus('A guardar equipa...', '#FEF3C7', '#92400E');
+      const { error } = await sb.from('orcamentos').upsert({ id: 'CFG_EQUIPA', dados: { nomes: equipa } });
+      if (!error) updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      else updateSyncStatus('Erro ao gravar', '#FEE2E2', '#991B1B');
+    }
+  }
+
+  async function addFuncionario() {
+    const input = document.getElementById('novo-func-nome');
+    const nome = (input.value || '').trim();
+    if (!nome) return;
+    if (!equipa.includes(nome)) {
+      equipa.push(nome);
+      input.value = '';
+      await saveEquipaCloud();
+      document.getElementById('pto-func').value = nome;
+    } else {
+      alert('Esse nome já está na lista.');
+    }
+  }
+
+  async function removeFuncionario(idx) {
+    const nome = equipa[idx];
+    if (!confirm(`Remover "${nome}" da lista de funcionários? (Os registos de horas antigos continuam guardados.)`)) return;
+    equipa.splice(idx, 1);
+    await saveEquipaCloud();
   }
 
   // =========================================================================
@@ -1632,23 +1837,16 @@
   // =========================================================================
   function getFilteredPontos() {
     const fMes = document.getElementById('filtro-pto-mes').value;
-    const fFunc = (document.getElementById('filtro-pto-func').value || '').trim().toLowerCase();
+    const fFunc = document.getElementById('filtro-pto-func').value;
     return pontos
-      .filter(p => (!fMes || (p.data || '').startsWith(fMes)) && (!fFunc || (p.func || '').toLowerCase().includes(fFunc)))
+      .filter(p => (!fMes || (p.data || '').startsWith(fMes)) && (!fFunc || p.func === fFunc))
       .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-  }
-
-  function updateFuncionariosDatalist() {
-    const dl = document.getElementById('lista-funcionarios');
-    const base = new Set(['Daniel', 'Suleimane', 'Carlos Ferreira', 'Rafael Ferreira']);
-    pontos.forEach(p => { if (p.func) base.add(p.func); });
-    dl.innerHTML = Array.from(base).map(n => `<option value="${n}">`).join('');
   }
 
   async function savePonto() {
     const func = (document.getElementById('pto-func').value || '').trim();
     if (!func) {
-      alert('Introduza o nome do funcionário.');
+      alert('Selecione ou adicione um funcionário em "Gerir Equipa".');
       return;
     }
     const id = document.getElementById('pto-id').value || 'PTO_' + Date.now();
@@ -1670,21 +1868,24 @@
     else pontos.unshift(reg);
 
     localStorage.setItem('ic_pontos', JSON.stringify(pontos));
-    updateFuncionariosDatalist();
     resetPontoForm(true);
     renderPontos();
 
     if (sb) {
-      updateSyncStatus('A guardar horas...', '#FEF3C7', '#92400E');
+      updateSyncStatus('A guardar...', '#FEF3C7', '#92400E');
       const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
-      if (!error) updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
-      else updateSyncStatus('Erro: ' + error.message, '#FEE2E2', '#991B1B');
+      if (!error) updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      else updateSyncStatus('Erro ao gravar', '#FEE2E2', '#991B1B');
     }
   }
 
   function editPonto(id) {
     const p = pontos.find(x => x.id === id);
     if (!p) return;
+    if (p.func && !equipa.includes(p.func)) {
+      equipa.push(p.func);
+      renderEquipaSelects();
+    }
     document.getElementById('pto-id').value = p.id;
     document.getElementById('pto-func').value = p.func || '';
     document.getElementById('pto-data').value = p.data || '';
@@ -1702,13 +1903,12 @@
     renderPontos();
     if (sb) {
       await sb.from('orcamentos').delete().eq('id', id);
-      updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
     }
   }
 
   function resetPontoForm(keepDataObra = false) {
     document.getElementById('pto-id').value = '';
-    document.getElementById('pto-func').value = '';
     if (!keepDataObra) {
       document.getElementById('pto-data').valueAsDate = new Date();
       document.getElementById('pto-obra').value = '';
@@ -1719,7 +1919,6 @@
   }
 
   function renderPontos() {
-    updateFuncionariosDatalist();
     const filtrados = getFilteredPontos();
     const tbody = document.getElementById('pontos-body');
     tbody.innerHTML = '';
@@ -1734,8 +1933,8 @@
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td><strong>${p.data || '-'}</strong></td>
-        <td><strong>${p.func}</strong></td>
+        <td style="white-space:nowrap;"><strong>${p.data || '-'}</strong></td>
+        <td style="white-space:nowrap;"><strong>${p.func}</strong></td>
         <td>${p.obra || '-'}</td>
         <td>${n}h</td>
         <td style="color:${e > 0 ? 'var(--orange)' : 'inherit'}; font-weight:${e > 0 ? '700' : '400'}">${e}h</td>
@@ -1777,7 +1976,6 @@
       XLSX.utils.book_append_sheet(wb, ws, 'Horas');
       XLSX.writeFile(wb, `ImagemConcluida_Horas_${mesLabel}.xlsx`);
     } else {
-      // Alternativa CSV caso esteja sem internet para carregar a biblioteca SheetJS
       const headers = Object.keys(linhas[0]);
       const csv = [headers.join(';'), ...linhas.map(l => headers.map(h => `"${String(l[h]).replace(/"/g, '""')}"`).join(';'))].join('\n');
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -1821,10 +2019,10 @@
     renderVeiculos();
 
     if (sb) {
-      updateSyncStatus('A guardar veículo...', '#FEF3C7', '#92400E');
+      updateSyncStatus('A guardar...', '#FEF3C7', '#92400E');
       const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
-      if (!error) updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
-      else updateSyncStatus('Erro: ' + error.message, '#FEE2E2', '#991B1B');
+      if (!error) updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      else updateSyncStatus('Erro ao gravar', '#FEE2E2', '#991B1B');
     }
   }
 
@@ -1852,7 +2050,7 @@
     suggestVeiCode();
     if (sb) {
       await sb.from('orcamentos').delete().eq('id', id);
-      updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
     }
   }
 
@@ -1941,10 +2139,10 @@
     renderMaquinas();
 
     if (sb) {
-      updateSyncStatus('A guardar equipamento...', '#FEF3C7', '#92400E');
+      updateSyncStatus('A guardar...', '#FEF3C7', '#92400E');
       const { error } = await sb.from('orcamentos').upsert({ id: reg.id, dados: reg });
-      if (!error) updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
-      else updateSyncStatus('Erro: ' + error.message, '#FEE2E2', '#991B1B');
+      if (!error) updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      else updateSyncStatus('Erro ao gravar', '#FEE2E2', '#991B1B');
     }
   }
 
@@ -1971,7 +2169,7 @@
     suggestMaqCode();
     if (sb) {
       await sb.from('orcamentos').delete().eq('id', id);
-      updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
     }
   }
 
@@ -2028,17 +2226,24 @@
       return;
     }
     if (data) {
-      orcamentos = data.filter(r => !r.id.startsWith('VEI_') && !r.id.startsWith('MAQ_') && !r.id.startsWith('PTO_')).map(r => r.dados);
+      orcamentos = data.filter(r => !r.id.startsWith('VEI_') && !r.id.startsWith('MAQ_') && !r.id.startsWith('PTO_') && r.id !== 'CFG_EQUIPA').map(r => r.dados);
       veiculos = data.filter(r => r.id.startsWith('VEI_')).map(r => r.dados);
       maquinas = data.filter(r => r.id.startsWith('MAQ_')).map(r => r.dados);
       pontos = data.filter(r => r.id.startsWith('PTO_')).map(r => r.dados);
+
+      const cfgEquipa = data.find(r => r.id === 'CFG_EQUIPA');
+      if (cfgEquipa && cfgEquipa.dados && Array.isArray(cfgEquipa.dados.nomes)) {
+        equipa = cfgEquipa.dados.nomes;
+        localStorage.setItem('ic_equipa', JSON.stringify(equipa));
+      }
 
       localStorage.setItem('ic_orcamentos', JSON.stringify(orcamentos));
       localStorage.setItem('ic_veiculos', JSON.stringify(veiculos));
       localStorage.setItem('ic_maquinas', JSON.stringify(maquinas));
       localStorage.setItem('ic_pontos', JSON.stringify(pontos));
 
-      updateSyncStatus(`Nuvem Sincronizada (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      updateSyncStatus(`Sincronizado (${totalRegistos()}) ✓`, '#DCFCE7', '#166534');
+      renderEquipaSelects();
       suggestOrcNum();
       renderLista();
       renderVeiculos();
@@ -2335,7 +2540,7 @@
   }
 
   function exportBackup() {
-    const backupCompleto = { orcamentos, veiculos, maquinas, pontos };
+    const backupCompleto = { orcamentos, veiculos, maquinas, pontos, equipa };
     const blob = new Blob([JSON.stringify(backupCompleto, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
